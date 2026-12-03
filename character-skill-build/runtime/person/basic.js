@@ -208,12 +208,12 @@ export default (RigSVG) => mix(RigSVG, class {
     }
     // Không có đích: chỉ NGANG VAI CỦA CHÍNH MÌNH về bên phải. Đích mặc định cũ nằm ở một cao độ cố định trong khung
     // (ngang vai người lớn): nhân vật trẻ con, vai thấp hơn, phải chỉ chếch lên — bàn tay chồng lên bím tóc và mép mặt.
-    if (!muc) ty = (screen ? this._shoulderY() : VAI.R.y) - 6;
+    if (!muc) ty = (screen ? this._shoulderY() : VAI.R.y) + 110;
     // Chỉ bằng tay ở PHÍA đích; góc tính từ chỗ cái vai ấy đang nằm trên màn hình (quay nghiêng thì vai dồn vào giữa).
-    if (!Number.isFinite(tx) || !Number.isFinite(ty)) { tx = 380; ty = (screen ? this._shoulderY() : VAI.R.y) - 6; }      // đích chưa có kích thước (chưa gắn vào trang): chỉ ngang sang phải
+    if (!Number.isFinite(tx) || !Number.isFinite(ty)) { tx = 380; ty = (screen ? this._shoulderY() : VAI.R.y) + 110; }      // đích chưa có kích thước (chưa gắn vào trang): chỉ ngang sang phải
     const ben = tx < HONG.x ? 'L' : 'R', v = screen ? { x: this._shoulderX(ben), y: this._shoulderY() } : VAI[ben];
     const goc = Math.atan2(ty - v.y, tx - v.x) * 180 / Math.PI;
-    const bat = clamp(chuanHoaGoc(ben === 'L' ? goc - 90 : 90 - goc), -15, 172);
+    const bat = clamp(chuanHoaGoc(ben === 'L' ? goc - 90 : 90 - goc), -15, 54);
     const dau = clamp((tx - HONG.x) * 0.05, -10, 10);
     const nhinX = clamp((tx - HONG.x) * 0.02, -3, 3), nhinY = clamp((ty - 88) * 0.02, -2.5, 2.5);
     return { ben, bat, dau, nhinX, nhinY };

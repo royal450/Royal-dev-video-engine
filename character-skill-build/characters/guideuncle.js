@@ -10,35 +10,35 @@ export default {
     name: 'Guide Uncle',
     stoop: 0.15,
     headSize: 1.02,
+    neckDrop: 8,
+    mouthY: 36,
+    noseOffsetY: 12,
+    cheekRadius: 0,
     torsoWidth: 1.2,
     legThickness: 1.1,
     armThickness: 1.05,
     handSize: 1.05,
-    faceShape: { halfWidth: 50, crownHeight: 54, chinLength: 56, widestY: -2, foreheadSquareness: 0.04, jawSquareness: 0.04, foreheadWidth: 1.03, chinWidth: 1.12 },
+    faceShape: { halfWidth: 46, crownHeight: 56, chinLength: 62, widestY: -4, foreheadSquareness: 0.02, jawSquareness: 0.02, foreheadWidth: 0.98, chinWidth: 0.98 },
     brows: { halfLength: 11, thickness: 3.6, arch: 2.4, taper: 0.4, slant: 0 },
     colors: {
       ...base.colors,
-      hair: '#f4f1e8', hairHighlight: '#ffffff', brows: '#e3ded2',
+      hair: '#ffffff', hairHighlight: '#ffffff', brows: '#e8e8e8',
       top: '#d9c48f', topShadow: '#bda26a', lineStroke: '#8a6f42', innerShirt: '#fbfbf8',
       trousers: '#7a7a52', shoes: '#5f4028', accent: '#6b4a2a',
     },
     hair: (p, c) => `
       <g id="${p}-hair-front" fill="${c.hair}" stroke="#c9c2b2" stroke-width="0.8">
-        <path d="M -49 -26 Q -60 -12 -58 10 Q -56 26 -47 30 Q -44 12 -45 -6 Q -45 -18 -49 -26 Z"/>
-        <path d="M 49 -26 Q 60 -12 58 10 Q 56 26 47 30 Q 44 12 45 -6 Q 45 -18 49 -26 Z"/>
+        <path d="M -44 -24 Q -49 -10 -47 6 Q -45 18 -42 22 Q -40 8 -40 -6 Q -40 -16 -44 -24 Z"/>
+        <path d="M 44 -24 Q 49 -10 47 6 Q 45 18 42 22 Q 40 8 40 -6 Q 40 -16 44 -24 Z"/>
       </g>`,
     hat: (p, c) => `
       <g id="${p}-hat">
-        <path d="M -33 -40 Q -30 -64 0 -66 Q 30 -64 33 -40 Z" fill="#9a6b3f" stroke="#6e4a28" stroke-width="2"/>
-        <path d="M -33 -46 H 33 L 33 -38 H -33 Z" fill="#6e4a28"/>
-        <ellipse cx="0" cy="-37" rx="60" ry="10" fill="#b07f4a" stroke="#6e4a28" stroke-width="2"/>
+        <path d="M -36 -40 Q -33 -64 0 -66 Q 33 -64 36 -40 Z" fill="#9a6b3f" stroke="#6e4a28" stroke-width="2"/>
+        <path d="M -36 -46 H 36 L 36 -38 H -36 Z" fill="#6e4a28"/>
+        <ellipse cx="0" cy="-37" rx="67" ry="10" fill="#b07f4a" stroke="#6e4a28" stroke-width="2"/>
       </g>`,
-    faceExtras: (p, c) => `${kit.parts.wrinkles(c)}${kit.parts.roundGlasses(c, { r: 13 })}`,
-    beard: (p, c) => `
-      <g id="${p}-beard">
-        <path d="M -45 2 Q -47 34 -26 48 Q 0 60 26 48 Q 47 34 45 2 Q 34 22 14 30 Q 0 35 -14 30 Q -34 22 -45 2 Z" fill="#f4f1e8" stroke="#c9c2b2" stroke-width="1.2"/>
-        ${kit.parts.moustache(c, { color: '#f4f1e8', width: 20 })}
-      </g>`,
+    faceExtras: (p, c) => `${kit.parts.roundGlasses(c, { r: 13 })}`,
+    beard: () => '',
     accessories: (p, c) => `
       <g id="${p}-accessories">
         <path d="M -13 -64 L 0 -40 L 13 -64 L 7 -68 H -7 Z" fill="#b03a2e" stroke="#7e281e" stroke-width="1.2"/>

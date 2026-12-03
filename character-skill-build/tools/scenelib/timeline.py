@@ -232,6 +232,8 @@ def cards_and_camera(st):
     caption_chars = int(((width * 0.7 if landscape else width * 0.6) - 60) / (min(width, height) * 0.041 * 0.55))
     if not landscape and stage_set is not None: caption_chars *= 2                 # khung dọc trong bối cảnh 3D: phụ đề hai dòng
     caption_code = f"    tl.add(VGCharacter.captions(talk, $('caption'), {{ maxChars: {caption_chars}, avoid: false, cuts: (typeof CUTS === 'undefined' ? [] : CUTS.map((time) => time - T0)) }}).paused(false), T0);     // the words of each line, one line at a time, each chunk when the speech reaches it" if captions else ''
+    if scene.get('slowZoom'):
+        caption_code += "\n    // Slow push-in while a character speaks: frame and background feel alive.\n    talk.turns.flatMap((turn) => turn.steps.filter((step) => step.name === 'speakCues')).forEach((step) => { const z0 = T0 + step.start, zd = step.speech || step.duration; tl.fromTo('#stage', { scale: 1 }, { scale: 1.12, duration: zd, ease: 'none', transformOrigin: '50% 42%' }, z0); tl.to('#stage', { scale: 1, duration: 0.45, ease: 'power1.out' }, z0 + zd); });"
     if popups:
         caption_code += "\n    // Notifications on the screens of props in the set (they follow the camera with the prop)."
         for pop in popups:

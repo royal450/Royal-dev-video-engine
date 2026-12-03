@@ -31,7 +31,7 @@ def who_in(text):
 
 def person_action(t):
     if any(k in t for k in ["daud", "bhaag", "run", "दौड़"]): return [["run", 70]]
-    if any(k in t for k in ["chal", "walk", "चल"]): return [["stroll", 2]]
+    if any(k in t for k in ["chal", "walk", "चल"]): return [["stroll", 1.0]]
     if any(k in t for k in ["baith", "sit", "बैठ"]): return ["sitOnFloor"]
     if any(k in t for k in ["has", "laugh", "हँस"]): return [["express", "laughing", 0.6]]
     if any(k in t for k in ["gussa", "angry", "गुस्सा"]): return [["express", "angry", 0.6]]
@@ -43,12 +43,12 @@ def person_action(t):
     if "phone" in t and any(k in t for k in ["dikha", "show", "दिखा"]): return ["showPhone"]
     if any(k in t for k in ["dar", "scared", "डर"]): return [["express", "scared", 0.6]]
     if any(k in t for k in ["khod", "dig", "खोद"]): return [["point"], ["nod"], ["point"]]
-    if any(k in t for k in ["chadh", "climb", "चढ़"]): return [["stroll", 2], "cheer"]
+    if any(k in t for k in ["chadh", "climb", "चढ़"]): return [["stroll", 1.0], "cheer"]
     if any(k in t for k in ["gir", "fall", "गिर"]): return [["express", "surprised", 0.6], "sitOnFloor"]
     if any(k in t for k in ["chhup", "hide", "छुप"]): return [["express", "scared", 0.6], "sitOnFloor"]
     if any(k in t for k in ["so jata", "so jati", "sleep", "सो"]): return ["sitOnFloor", ["idle"]]
     if any(k in t for k in ["thappad", "slap", "थप्पड़", "चांटा"]): return [["point"]]
-    if any(k in t for k in ["khada", "khade", "stand", "खड़ा", "खड़े"]): return [["idle", 1.0]]
+    if any(k in t for k in ["khada", "khade", "stand", "खड़ा", "खड़े"]): return [["idle", 0.6]]
     if any(k in t for k in ["kha", "eat", "खा", "pee", "drink", "paani", "पी"]): return [["point"], ["nod"]]
     if any(k in t for k in ["lad", "fight", "लड़"]): return [["point"], ["run", 50]]
     if any(k in t for k in ["pathar", "lakdi", "stone", "wood", "पत्थर", "लकड़ी"]): return [["point"], "thumbsUp"]
@@ -56,20 +56,20 @@ def person_action(t):
     if any(k in t for k in ["wave", "haath hil", "हिला", "हाथ"]): return ["wave"]
     if "thumbs" in t: return ["thumbsUp"]
     if any(k in t for k in ["nod", "sir hil"]): return ["nod"]
-    return ["idle"]
+    return [["idle", 0.6]]
 
 def dog_action(t):
-    if any(k in t for k in ["poonch", "wag", "hilata", "hilati", "पूँछ", "हिलाता", "हिलाती"]): return ["wagTail"]
-    if any(k in t for k in ["kood", "jump", "कूद"]): return [["jump", 2]]
+    if any(k in t for k in ["poonch", "wag", "hilata", "hilati", "पूँछ", "हिलाता", "हिलाती"]): return [["wagTail", 6]]
+    if any(k in t for k in ["kood", "jump", "कूद"]): return [["jump", 1.2]]
     if any(k in t for k in ["baith", "sit", "बैठ"]): return ["sit"]
-    if any(k in t for k in ["daud", "bhaag", "chal", "walk", "run", "दौड़", "चल"]): return [["walk", 4, 140]]
-    if any(k in t for k in ["jeebh", "pant", "जीभ"]): return [["pant", 1.5]]
-    if any(k in t for k in ["sungh", "sniff", "सूंघ"]): return [["tiltHead"], ["pant", 1.2]]
-    if any(k in t for k in ["khod", "dig", "खोद"]): return ["playBow", ["jump", 2]]
+    if any(k in t for k in ["daud", "bhaag", "chal", "walk", "run", "दौड़", "चल"]): return [["walk", 2, 140]]
+    if any(k in t for k in ["jeebh", "pant", "जीभ"]): return [["pant", 1.0]]
+    if any(k in t for k in ["sungh", "sniff", "सूंघ"]): return [["tiltHead"], ["pant", 1.0]]
+    if any(k in t for k in ["khod", "dig", "खोद"]): return ["playBow", ["jump", 1.2]]
     if any(k in t for k in ["lot", "roll", "लोट"]): return ["rollOver"]
     if any(k in t for k in ["jhuk", "bow", "झुक"]): return ["playBow"]
-    if any(k in t for k in ["has", "khush", "happy"]): return [["jump", 2]]
-    return ["wagTail"]
+    if any(k in t for k in ["has", "khush", "happy"]): return [["jump", 1.2]]
+    return [["wagTail", 6]]
 
 def mood_of(text):
     t = text.lower()
@@ -77,22 +77,22 @@ def mood_of(text):
     if "उदास" in text or "udas" in t: return "sad"
     return "happy"
 
-def tts(text, voice, out):
+def tts(text, voice, out, lang="hi"):
     import hashlib
     cache_dir = os.path.join(BASE, "auto", "voice-cache")
     os.makedirs(cache_dir, exist_ok=True)
-    cache = os.path.join(cache_dir, hashlib.sha1((voice + "|" + text).encode("utf-8")).hexdigest() + ".wav")
+    cache = os.path.join(cache_dir, hashlib.sha1((voice + "|112|" + lang + "|" + text).encode("utf-8")).hexdigest() + ".wav")
     if os.path.exists(cache):
         shutil.copyfile(cache, out)
         return
     if os.path.exists("/opt/hatch/bin/tts"):
         subprocess.run(["/opt/hatch/bin/tts", "--text", text, "--voice", voice,
-                        "--language", "hi", "--format", "wav", "--output", cache],
+                        "--language", lang, "--format", "wav", "--speed", "112", "--output", cache],
                        check=True, stdout=subprocess.DEVNULL)
         d = open(cache, "rb").read()
         open(cache, "wb").write(d[d.find(b"RIFF"):])
     elif shutil.which("espeak-ng"):
-        subprocess.run(["espeak-ng", "-v", "hi", "-w", cache, text], check=True)
+        subprocess.run(["espeak-ng", "-v", lang, "-w", cache, text], check=True)
     else:
         raise RuntimeError("TTS nahi mila: Muse TTS ya espeak-ng install karo, ya ready voice WAV files do")
     shutil.copyfile(cache, out)
@@ -149,6 +149,7 @@ def main(script_path, scene_id):
     lines = [l.strip() for l in open(script_path, encoding="utf-8") if l.strip()]
     W, H, CAM, HEIGHTS = parse_ratio(lines)
     full = " ".join(lines).lower()
+    lang = "hi" if re.search(r"[\u0900-\u097F]", " ".join(lines)) else "en"  # rule: script me ek bhi Devanagari shabd nahi -> English render
     present = []
     for cid in CHARS:
         if cid in who_in(full):
@@ -163,7 +164,8 @@ def main(script_path, scene_id):
             ch = {"height": HEIGHTS[cid], "id": cid, "name": cid, "x": cx}
             if cid == "guideuncle":
                 if "larry" in present: ch["faces"] = "larry"
-                ch["holds"] = "clipboard"
+                if not any(k in full for k in ["samjha", "explain", "समझा", "ishara", "point", "इशारा", "khod", "dig", "खोद", "diwar", "wall", "mashaal", "torch", "दीवार", "मशाल"]):
+                    ch["holds"] = "clipboard"
             if cid == "larry":
                 if "guideuncle" in present: ch["faces"] = "guideuncle"
                 if "phone" in full: ch["holds"] = "phone"
@@ -200,11 +202,11 @@ def main(script_path, scene_id):
             continue
         n += 1
         audio = f"auto-{scene_id}-{n}.wav"
-        tts(dialogue, CHARS[cid]["voice"], os.path.join(BASE, audio))
+        tts(dialogue, CHARS[cid]["voice"], os.path.join(BASE, audio), lang)
         script.append({"audio": audio, "mood": mood_of(dialogue), "say": dialogue, "who": cid})
     scene = {"background": {"animated": choose_background(lines)}, "camera": CAM, "captions": False,
              "characters": characters, "height": H, "id": scene_id,
-             "script": script, "seed": 11, "width": W, "gap": 0.05}
+             "script": script, "seed": 11, "width": W, "gap": 0.15, "slowZoom": True}
     out = os.path.join(BASE, f"scene-{scene_id}.json")
     json.dump(scene, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
     print(out, len(script), "entries")

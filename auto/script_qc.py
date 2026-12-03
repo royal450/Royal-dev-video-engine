@@ -15,7 +15,7 @@ ACTION_WORDS = ["daud", "bhaag", "run", "chal", "walk", "baith", "sit", "has", "
                 "पूँछ", "चल", "बैठ", "हँस", "दौड़", "कूद", "गुस्सा", "उदास", "हैरान", "इशारा", "जीभ", "खुश",
                 "khod", "chadh", "gir", "chhup", "sleep", "eat", "drink", "paani", "lad", "pathar", "lakdi",
                 "diwar", "mashaal", "sungh", "samjha", "taali", "खोद", "चढ़", "गिर", "छुप", "सो", "खा",
-                "पी", "लड़", "पत्थर", "लकड़ी", "दीवार", "मशाल", "सूंघ", "समझा", "ताली"]
+                "पी", "लड़", "पत्थर", "लकड़ी", "दीवार", "मशाल", "सूंघ", "समझा", "ताली", "हिला", "मुस्कुरा"]
 DEVANAGARI = re.compile(r"[\u0900-\u097F]")
 
 def check(path):
@@ -23,6 +23,7 @@ def check(path):
     errors, warnings = [], []
     dialogues = actions = 0
     seen_names = set()
+    english_mode = not DEVANAGARI.search(" ".join(lines))  # rule: ek bhi Devanagari shabd nahi -> English script
     for i, raw in enumerate(lines, 1):
         line = raw.strip()
         if not line:
@@ -57,7 +58,7 @@ def check(path):
             errors.append(f"Line {i}: Doono ko dialogue diya hai, Doono silent hai -> {line}")
             continue
         dialogues += 1
-        if not DEVANAGARI.search(dialogue):
+        if not english_mode and not DEVANAGARI.search(dialogue):
             errors.append(f"Line {i}: dialogue Devanagari Hindi me nahi hai, voice galat ban sakti hai -> {line}")
         words = len(dialogue.split())
         if words > 14:

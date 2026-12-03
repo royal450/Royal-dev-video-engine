@@ -604,9 +604,9 @@ export class RigSVG {
             <g id="${p}-tocG">${this.nv.toc(p, this.mau)}
             </g>
             <g clip-path="url(#${p}-matClip)"><g id="${p}-tocGay" fill="${this.mau.toc}"><path id="${p}-tocGayP"/></g></g>
-            <g id="${p}-taiL"><ellipse rx="7" ry="9" fill="${this.mau.da}"/>
+            <g id="${p}-taiL"><ellipse rx="5" ry="9" fill="${this.mau.da}"/>
               <path id="${p}-taiNetL" d="M 1.8 -4.5 Q -3.2 -1 0.8 4.5" stroke="${this.mau.daToi}" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0"/></g>
-            <g id="${p}-taiR"><ellipse rx="7" ry="9" fill="${this.mau.da}"/>
+            <g id="${p}-taiR"><ellipse rx="5" ry="9" fill="${this.mau.da}"/>
               <path id="${p}-taiNetR" d="M -1.8 -4.5 Q 3.2 -1 -0.8 4.5" stroke="${this.mau.daToi}" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0"/></g>
             <g id="${p}-muG">${this.nv.mu(p, this.mau, this.nv)}${this._veMuMo(p)}</g>
             <g clip-path="url(#${p}-matClip)"><g id="${p}-ma">
@@ -1312,7 +1312,7 @@ export class RigSVG {
     // thân, chỉ còn BẮP TAY ló ra ngoài mép áo như một mẩu da cụt bên eo — rõ nhất ở mức quay 0,3–0,45. Cho cả cánh
     // tay ấy buông thẳng, hơi khép vào, nằm gọn sau thân và chân. (Tay xa đang cầm đồ thì không: món đồ phải ló ra.)
     const shrink = { L: 1, R: 1 };
-    const pivot = { L: { x: chotX.L + doiChot.L.x, y: CHOT_VAI.y + doiChot.L.y }, R: { x: chotX.R + doiChot.R.x, y: CHOT_VAI.y + doiChot.R.y } };
+    const pivot = { L: { x: chotX.L + doiChot.L.x, y: CHOT_VAI.y + doiChot.L.y + clamp(s.aimL, 0, 1) * 9 }, R: { x: chotX.R + doiChot.R.x, y: CHOT_VAI.y + doiChot.R.y + clamp(s.aimR, 0, 1) * 9 } };
     if (clasp) {
       // Cổ tay của tay GẦN đang ở đâu (động học thuận: mỗi đốt vẽ dọc trục +y, xoay θ thì đầu mút ở (−L·sin θ, L·cos θ)).
       const near = clasp === 'L' ? 'R' : 'L', out = clasp === 'R' ? 1 : -1, RAD_ = Math.PI / 180;

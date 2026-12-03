@@ -55,6 +55,7 @@ def main(path):
     dialogues = 0
     has_action = False
     first_name = None
+    english_mode = not DEVANAGARI.search(" ".join(lines))  # rule: ek bhi Devanagari shabd nahi -> English, convert mat karo
     for i, raw in enumerate(lines, 1):
         line = raw.strip()
         if not line: continue
@@ -93,7 +94,7 @@ def main(path):
             notes.append(f"Line {i}: Doono ka dialogue silent reaction me badla")
             has_action = True
             continue
-        if not DEVANAGARI.search(dialogue):
+        if not english_mode and not DEVANAGARI.search(dialogue):
             dialogue, changed = to_devanagari(dialogue)
             notes.append(f"Line {i}: dialogue Devanagari me badla" if changed else f"Line {i}: dialogue Roman hai, warning ke saath rakha")
         if first_name is None: first_name = good

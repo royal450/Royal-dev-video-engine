@@ -105,13 +105,13 @@ export default (RigThu) => mix(RigThu, class {
 
   /* ---------------------------------------------------------------- CHÓ */
 
-  wagTail() {
+  wagTail(n = 12) {
     const t = this.tl(), s = this.s;
     t.to(s, { taiL: 0.8, taiR: 0.8, cuoi: 1, mieng: 0.45, luoi: 0.7, dau: -3, duration: 0.2, ease: 'power2.out' }, 0);
-    this._vay(t, 0.1, 12, 44, 0.11);        // đuôi chó ngắn: biên nhỏ hơn thì ở cỡ toàn cảnh không thấy vẫy
-    for (let i = 0; i < 12; i++) t.to(s, { sauX: i % 2 ? -2.2 : 2.2, duration: 0.11, ease: 'sine.inOut' }, 0.1 + i * 0.11);   // lắc cả mông theo đuôi
+    this._vay(t, 0.1, n, 44, 0.11);        // đuôi chó ngắn: biên nhỏ hơn thì ở cỡ toàn cảnh không thấy vẫy
+    for (let i = 0; i < n; i++) t.to(s, { sauX: i % 2 ? -2.2 : 2.2, duration: 0.11, ease: 'sine.inOut' }, 0.1 + i * 0.11);   // lắc cả mông theo đuôi
     this._chop(t, 0.7);
-    this._khep(t, 0.4, 1.5);
+    this._khep(t, 0.4, 0.2 + n * 0.11);
     return t;
   }
 
