@@ -114,6 +114,21 @@ def parse_ratio(lines):
     return RATIOS[(16, 9)]
 
 BACKGROUND_KEYWORDS = [
+    ("temple", ["temple", "mandir", "मंदिर"]),
+    ("snow", ["snow", "winter", "barf", "sardi", "बर्फ", "सर्दी"]),
+    ("underwater", ["underwater", "पानी के अंदर", "समुद्र के अंदर"]),
+    ("island", ["island", "dweep", "द्वीप", "टापू"]),
+    ("palace", ["palace", "mahal", "दरबार"]),
+    ("battlefield", ["battle", "war", "yuddh", "युद्ध", "लड़ाई"]),
+    ("city", ["city", "shehar", "शहर", "सड़क"]),
+    ("hospital", ["hospital", "doctor", "अस्पताल", "डॉक्टर"]),
+    ("kitchen", ["kitchen", "rasoi", "रसोई"]),
+    ("bedroom", ["bedroom", "bed", "बिस्तर"]),
+    ("office", ["office", "दफ्तर", "कार्यालय"]),
+    ("airport", ["airport", "plane", "हवाई", "विमान"]),
+    ("ship", ["ship", "boat", "naav", "jahaz", "नाव", "जहाज", "कश्ती"]),
+    ("sunrise", ["sunrise", "sunset", "subah", "shaam", "सुबह", "शाम"]),
+    ("garden", ["garden", "bagicha", "बगीचा", "फूल"]),
     ("space", ["space", "rocket", "moon", "planet", "अंतरिक्ष", "रॉकेट", "चाँद", "ग्रह"]),
     ("dinosaur", ["dinosaur", "volcano", "ज्वालामुखी", "डायनासोर"]),
     ("castle", ["castle", "fort", "king", "किला", "महल", "राजा"]),
@@ -128,13 +143,13 @@ BACKGROUND_KEYWORDS = [
     ("dam", ["bandh", "dam", "बांध", "three gorges"]),
     ("fields", ["khet", "chawal", "fasal", "rice", "field", "खेत", "चावल", "फसल"]),
     ("river", ["nadi", "river", "yangtze", "नदी", "यांग्त्ज़े", "यांग्त्जे"]),
-    ("mountains", ["pahad", "parvat", "glacier", "barf", "tibet", "mountain", "पहाड़", "पर्वत", "बर्फ", "ग्लेशियर", "तिब्बत"]),
+    ("mountains", ["pahad", "parvat", "glacier", "tibet", "mountain", "पहाड़", "पर्वत", "बर्फ", "ग्लेशियर", "तिब्बत"]),
     ("rain", ["baarish", "barish", "rain", "बारिश", "बरसात"]),
     ("night", ["raat", "night", "chand", "चाँद", "रात", "तारा"]),
     ("sea", ["samundar", "sea", "beach", "समुद्र", "सागर"]),
     ("desert", ["regist", "desert", "रेगिस्तान"]),
     ("cave", ["gufa", "cave", "गुफा"]),
-    ("ruins", ["khandhar", "mandir", "ruins", "temple", "purana shahar", "खंडहर", "मंदिर", "पुराना शहर"]),
+    ("ruins", ["khandhar", "ruins", "purana shahar", "खंडहर", "पुराना शहर"]),
     ("jungle", ["jungle", "jangal", "forest", "जंगल", "वन"]),
     ("village", ["gaon", "village", "गाँव", "गांव"]),
     ("home", ["ghar", "home", "room", "घर", "कमरा"]),
@@ -157,6 +172,16 @@ def choose_background(lines):
     return best
 
 
+
+ANIMATED_FALLBACK = {"temple": "ruins", "snow": "mountains", "winter": "mountains", "ship": "sea",
+    "underwater": "sea", "island": "sea", "sunrise": "fields", "garden": "fields",
+    "battlefield": "ruins", "palace": "ruins", "castle": "ruins", "ancient": "ruins",
+    "classroom": "home", "library": "home", "science": "home", "hospital": "home",
+    "kitchen": "home", "bedroom": "home", "office": "home", "city": "village",
+    "market": "village", "airport": "village", "railway": "village", "playground": "village",
+    "amusement": "village", "space": "night", "dinosaur": "jungle", "magical": "mountains"}
+ANIMATED_OK = {"home", "mountains", "river", "fields", "dam", "jungle", "village", "night", "rain", "desert", "sea", "cave", "ruins"}
+
 def choose_background_spec(lines):
     """User ke static background images pehle: backgrounds/ folder me script se match karta
     image mile to wahi lagega, warna animated background fallback rahega taaki kami na ho."""
@@ -174,7 +199,7 @@ def choose_background_spec(lines):
             stem = os.path.splitext(os.path.basename(img))[0].lower()
             if any(w in text for w in stem.replace("-", " ").replace("_", " ").split()):
                 return {"image": os.path.join("backgrounds", os.path.basename(img))}
-    return {"animated": chosen}
+    return {"animated": chosen if chosen in ANIMATED_OK else ANIMATED_FALLBACK.get(chosen, "home")}
 
 def main(script_path, scene_id):
     lines = [l.strip() for l in open(script_path, encoding="utf-8") if l.strip()]
