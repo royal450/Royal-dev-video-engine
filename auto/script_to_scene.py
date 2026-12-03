@@ -42,6 +42,15 @@ def person_action(t):
     if any(k in t for k in ["taali", "cheer", "khushi se uchhal", "ताली"]): return ["cheer"]
     if "phone" in t and any(k in t for k in ["dikha", "show", "दिखा"]): return ["showPhone"]
     if any(k in t for k in ["dar", "scared", "डर"]): return [["express", "scared", 0.6]]
+    if any(k in t for k in ["khod", "dig", "खोद"]): return [["point"], ["nod"], ["point"]]
+    if any(k in t for k in ["chadh", "climb", "चढ़"]): return [["stroll", 2], "cheer"]
+    if any(k in t for k in ["gir", "fall", "गिर"]): return [["express", "surprised", 0.6], "sitOnFloor"]
+    if any(k in t for k in ["chhup", "hide", "छुप"]): return [["express", "scared", 0.6], "sitOnFloor"]
+    if any(k in t for k in ["so jata", "so jati", "sleep", "सो"]): return ["sitOnFloor", ["idle"]]
+    if any(k in t for k in ["kha", "eat", "खा", "pee", "drink", "paani", "पी"]): return [["point"], ["nod"]]
+    if any(k in t for k in ["lad", "fight", "लड़"]): return [["point"], ["run", 50]]
+    if any(k in t for k in ["pathar", "lakdi", "stone", "wood", "पत्थर", "लकड़ी"]): return [["point"], "thumbsUp"]
+    if any(k in t for k in ["diwar", "wall", "mashaal", "torch", "दीवार", "मशाल"]): return [["point"]]
     if any(k in t for k in ["wave", "haath hil"]): return ["wave"]
     if "thumbs" in t: return ["thumbsUp"]
     if any(k in t for k in ["nod", "sir hil"]): return ["nod"]
@@ -53,6 +62,8 @@ def dog_action(t):
     if any(k in t for k in ["baith", "sit", "बैठ"]): return ["sit"]
     if any(k in t for k in ["daud", "bhaag", "chal", "walk", "run", "दौड़", "चल"]): return [["walk", 4, 140]]
     if any(k in t for k in ["jeebh", "pant", "जीभ"]): return [["pant", 1.5]]
+    if any(k in t for k in ["sungh", "sniff", "सूंघ"]): return [["tiltHead"], ["pant", 1.2]]
+    if any(k in t for k in ["khod", "dig", "खोद"]): return ["playBow", ["jump", 2]]
     if any(k in t for k in ["lot", "roll", "लोट"]): return ["rollOver"]
     if any(k in t for k in ["jhuk", "bow", "झुक"]): return ["playBow"]
     if any(k in t for k in ["has", "khush", "happy"]): return [["jump", 2]]
@@ -105,6 +116,8 @@ def main(script_path, scene_id):
                 if "phone" in full: ch["holds"] = "phone"
             if cid == "karry":
                 ch["faces"] = "guideuncle"
+            if cid in ("larry", "karry") and any(k in full for k in ["chai", "cup", "paani", "ghada", "पानी", "घड़ा"]):
+                ch["holds"] = "cup"
         else:
             ch = {"height": c["height"], "name": cid, "species": cid, "x": c["x"]}
         characters.append(ch)

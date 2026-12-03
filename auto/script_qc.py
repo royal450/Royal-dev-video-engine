@@ -12,7 +12,10 @@ NAMES = {"guide uncle": "guideuncle", "giud uncle": "guideuncle", "guideuncle": 
 ACTION_WORDS = ["daud", "bhaag", "run", "chal", "walk", "baith", "sit", "has", "laugh", "gussa",
                 "angry", "udas", "sad", "hairan", "surpris", "ishara", "point", "wave", "haath hil",
                 "thumbs", "nod", "sir hil", "poonch", "wag", "kood", "jump", "jeebh", "pant", "khush",
-                "पूँछ", "चल", "बैठ", "हँस", "दौड़", "कूद", "गुस्सा", "उदास", "हैरान", "इशारा", "जीभ", "खुश"]
+                "पूँछ", "चल", "बैठ", "हँस", "दौड़", "कूद", "गुस्सा", "उदास", "हैरान", "इशारा", "जीभ", "खुश",
+                "khod", "chadh", "gir", "chhup", "sleep", "eat", "drink", "paani", "lad", "pathar", "lakdi",
+                "diwar", "mashaal", "sungh", "samjha", "taali", "खोद", "चढ़", "गिर", "छुप", "सो", "खा",
+                "पी", "लड़", "पत्थर", "लकड़ी", "दीवार", "मशाल", "सूंघ", "समझा", "ताली"]
 DEVANAGARI = re.compile(r"[\u0900-\u097F]")
 
 def check(path):
