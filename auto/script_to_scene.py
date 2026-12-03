@@ -51,7 +51,7 @@ def person_action(t):
     if any(k in t for k in ["lad", "fight", "लड़"]): return [["point"], ["run", 50]]
     if any(k in t for k in ["pathar", "lakdi", "stone", "wood", "पत्थर", "लकड़ी"]): return [["point"], "thumbsUp"]
     if any(k in t for k in ["diwar", "wall", "mashaal", "torch", "दीवार", "मशाल"]): return [["point"]]
-    if any(k in t for k in ["wave", "haath hil"]): return ["wave"]
+    if any(k in t for k in ["wave", "haath hil", "हिला", "हाथ"]): return ["wave"]
     if "thumbs" in t: return ["thumbsUp"]
     if any(k in t for k in ["nod", "sir hil"]): return ["nod"]
     return ["idle"]
@@ -96,7 +96,7 @@ def tts(text, voice, out):
     shutil.copyfile(cache, out)
 
 RATIOS = {(16, 9): (1280, 720, False, {"guideuncle": 660, "larry": 560, "karry": 560, "doono": 300}),
-          (9, 16): (1080, 1920, True, {"guideuncle": 810, "larry": 760, "karry": 760, "doono": 420}),
+          (9, 16): (1080, 1920, False, {"guideuncle": 1500, "larry": 1450, "karry": 1450, "doono": 800}),
           (1, 1): (1080, 1080, True, {"guideuncle": 780, "larry": 660, "karry": 660, "doono": 360}),
           (4, 5): (1080, 1350, True, {"guideuncle": 780, "larry": 660, "karry": 660, "doono": 360})}
 
@@ -108,7 +108,7 @@ def parse_ratio(lines):
             if (a, b) in RATIOS:
                 return RATIOS[(a, b)]
             W = 1080; H = int(round(W * b / a)) // 2 * 2
-            return (W, H, H > W, RATIOS[(9, 16)][3] if H > W else RATIOS[(16, 9)][3])
+            return (W, H, False, RATIOS[(9, 16)][3] if H > W else RATIOS[(16, 9)][3])
     return RATIOS[(16, 9)]
 
 def main(script_path, scene_id):
