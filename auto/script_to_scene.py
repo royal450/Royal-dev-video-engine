@@ -114,6 +114,13 @@ def parse_ratio(lines):
     return RATIOS[(16, 9)]
 
 BACKGROUND_KEYWORDS = [
+    ("space", ["space", "rocket", "moon", "planet", "अंतरिक्ष", "रॉकेट", "चाँद", "ग्रह"]),
+    ("dinosaur", ["dinosaur", "volcano", "ज्वालामुखी", "डायनासोर"]),
+    ("castle", ["castle", "fort", "king", "किला", "महल", "राजा"]),
+    ("amusement", ["amusement", "fair", "mela", "मेला", "झूला"]),
+    ("market", ["market", "bazaar", "shop", "बाज़ार", "बाजार", "दुकान"]),
+    ("magical", ["magical", "kingdom", "magic", "जादू", "जादुई"]),
+    ("railway", ["railway", "train", "station", "रेल", "ट्रेन", "स्टेशन"]),
     ("classroom", ["school", "classroom", "class", "teacher", "स्कूल", "विद्यालय", "कक्षा", "अध्यापक"]),
     ("library", ["library", "books", "book", "पुस्तकालय", "किताब", "किताबें"]),
     ("playground", ["playground", "park", "play", "खेल", "मैदान", "झूला"]),
