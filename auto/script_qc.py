@@ -27,6 +27,8 @@ def check(path):
         line = raw.strip()
         if not line:
             continue
+        if "ratio" in line.lower() and re.search(r"\d+\s*:\s*\d+", line):
+            continue
         if line.startswith("["):
             if not line.endswith("]"):
                 errors.append(f"Line {i}: action line ka bracket band nahi hai -> {line}")

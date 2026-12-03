@@ -38,7 +38,7 @@ def person_action(t):
     if any(k in t for k in ["udas", "sad", "उदास"]): return [["express", "sad", 0.6]]
     if any(k in t for k in ["hairan", "surpris", "हैरान"]): return [["express", "surprised", 0.6]]
     if any(k in t for k in ["ishara", "point", "इशारा"]): return [["point"]]
-    if any(k in t for k in ["samjha", "explain", "समझा"]): return [["explain"]]
+    if any(k in t for k in ["samjha", "explain", "समझा"]): return [["point"], ["nod"]]
     if any(k in t for k in ["taali", "cheer", "khushi se uchhal", "ताली"]): return ["cheer"]
     if "phone" in t and any(k in t for k in ["dikha", "show", "दिखा"]): return ["showPhone"]
     if any(k in t for k in ["dar", "scared", "डर"]): return [["express", "scared", 0.6]]
@@ -95,8 +95,25 @@ def tts(text, voice, out):
         raise RuntimeError("TTS nahi mila: Muse TTS ya espeak-ng install karo, ya ready voice WAV files do")
     shutil.copyfile(cache, out)
 
+RATIOS = {(16, 9): (1280, 720, False, {"guideuncle": 660, "larry": 560, "karry": 560, "doono": 300}),
+          (9, 16): (1080, 1920, True, {"guideuncle": 810, "larry": 760, "karry": 760, "doono": 420}),
+          (1, 1): (1080, 1080, True, {"guideuncle": 780, "larry": 660, "karry": 660, "doono": 360}),
+          (4, 5): (1080, 1350, True, {"guideuncle": 780, "larry": 660, "karry": 660, "doono": 360})}
+
+def parse_ratio(lines):
+    for line in lines:
+        m = re.search(r"(\d+)\s*:\s*(\d+)", line)
+        if m and ("ratio" in line.lower() or re.fullmatch(r"(\d+)\s*:\s*(\d+)", line.strip())):
+            a, b = int(m.group(1)), int(m.group(2))
+            if (a, b) in RATIOS:
+                return RATIOS[(a, b)]
+            W = 1080; H = int(round(W * b / a)) // 2 * 2
+            return (W, H, H > W, RATIOS[(9, 16)][3] if H > W else RATIOS[(16, 9)][3])
+    return RATIOS[(16, 9)]
+
 def main(script_path, scene_id):
     lines = [l.strip() for l in open(script_path, encoding="utf-8") if l.strip()]
+    W, H, CAM, HEIGHTS = parse_ratio(lines)
     full = " ".join(lines).lower()
     present = []
     for cid in CHARS:
@@ -107,19 +124,21 @@ def main(script_path, scene_id):
     characters = []
     for cid in present:
         c = CHARS[cid]
+        cx = W // 2 if len(present) == 1 else int(c["x"] * W / 1280)
         if c["person"]:
-            ch = {"height": c["height"], "id": cid, "name": cid, "x": c["x"]}
+            ch = {"height": HEIGHTS[cid], "id": cid, "name": cid, "x": cx}
             if cid == "guideuncle":
-                ch["faces"] = "larry"; ch["holds"] = "clipboard"
+                if "larry" in present: ch["faces"] = "larry"
+                ch["holds"] = "clipboard"
             if cid == "larry":
-                ch["faces"] = "guideuncle"
+                if "guideuncle" in present: ch["faces"] = "guideuncle"
                 if "phone" in full: ch["holds"] = "phone"
             if cid == "karry":
-                ch["faces"] = "guideuncle"
+                if "guideuncle" in present: ch["faces"] = "guideuncle"
             if cid in ("larry", "karry") and any(k in full for k in ["chai", "cup", "paani", "ghada", "पानी", "घड़ा"]):
                 ch["holds"] = "cup"
         else:
-            ch = {"height": c["height"], "name": cid, "species": cid, "x": c["x"]}
+            ch = {"height": HEIGHTS[cid], "name": cid, "species": cid, "x": cx}
         characters.append(ch)
     script = []
     n = 0
@@ -149,9 +168,9 @@ def main(script_path, scene_id):
         audio = f"auto-{scene_id}-{n}.wav"
         tts(dialogue, CHARS[cid]["voice"], os.path.join(BASE, audio))
         script.append({"audio": audio, "mood": mood_of(dialogue), "say": dialogue, "who": cid})
-    scene = {"background": {"preset": "home"}, "camera": False, "captions": False,
-             "characters": characters, "height": 720, "id": scene_id,
-             "script": script, "seed": 11, "width": 1280, "gap": 0.05}
+    scene = {"background": {"preset": "home"}, "camera": CAM, "captions": False,
+             "characters": characters, "height": H, "id": scene_id,
+             "script": script, "seed": 11, "width": W, "gap": 0.05}
     out = os.path.join(BASE, f"scene-{scene_id}.json")
     json.dump(scene, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
     print(out, len(script), "entries")

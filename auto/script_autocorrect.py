@@ -57,6 +57,8 @@ def main(path):
     for i, raw in enumerate(lines, 1):
         line = raw.strip()
         if not line: continue
+        if "ratio" in line.lower() and re.search(r"\d+\s*:\s*\d+", line):
+            fixed.append(line); continue
         if line.startswith("["):
             if not line.endswith("]"):
                 line += "]"; notes.append(f"Line {i}: bracket band kiya")
