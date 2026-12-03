@@ -104,7 +104,7 @@ def main(path):
         print("HARD STOP: script me koi usable dialogue nahi bacha. Render nahi hoga.")
         return 1
     if not has_action:
-        fixed.insert(1, f"[{first_name or 'Guide Uncle'} khada hai]")
+        fixed.append(f"[{first_name or 'Guide Uncle'} khada hai]")
         notes.append("Koi action nahi tha, default action lagaya")
     out = path.replace(".txt", "-corrected.txt")
     open(out, "w", encoding="utf-8").write("\n".join(fixed) + "\n")
