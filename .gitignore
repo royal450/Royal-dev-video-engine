@@ -1,0 +1,7 @@
+*.mp4
+*.wav
+frames-cache/
+tmp/
+__pycache__/
+*-corrected.txt
+scene-*.json

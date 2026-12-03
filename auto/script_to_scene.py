@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Script text -> scene JSON + voices. 90% automation layer v1.
+Format:
+  Guide Uncle: <dialogue Devanagari>
+  Larry: <dialogue>
+  [Larry aur Karry chalte hain, Doono poonch hilata hai]
+Action keywords (Roman Hindi/English): chal/walk, daud/bhaag/run, baith/sit,
+has/laugh, gussa/angry, udas/sad, hairan/surprised, ishara/point, wave/haath hil,
+thumbs, nod/sir hil, poonch/wag, kood/jump, jeebh/pant, phone, kitab/clipboard.
+"""
+import json, re, shutil, subprocess, sys, os
+
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CHARS = {
+    "guideuncle": {"aliases": ["guide uncle", "giud uncle", "giuduncle", "guideuncle", "uncle"],
+                   "voice": "avocado_v2:vdc_22255", "height": 660, "x": 270, "person": True},
+    "larry": {"aliases": ["larry"], "voice": "avocado_v2:qvd_00325", "height": 560, "x": 540, "person": True},
+    "karry": {"aliases": ["karry", "carry"], "voice": "avocado_v2:Vanessa", "height": 560, "x": 770, "person": True},
+    "doono": {"aliases": ["doono"], "voice": None, "height": 300, "x": 960, "person": False},
+}
+
+def who_in(text):
+    t = text.lower()
+    if "sab" in t or "all" in t:
+        return list(CHARS.keys())
+    found = []
+    for cid, c in CHARS.items():
+        if any(a in t for a in c["aliases"]):
+            found.append(cid)
+    return found
+
+def person_action(t):
+    if any(k in t for k in ["daud", "bhaag", "run", "दौड़"]): return [["run", 70]]
+    if any(k in t for k in ["chal", "walk", "चल"]): return [["stroll", 2]]
+    if any(k in t for k in ["baith", "sit", "बैठ"]): return ["sitOnFloor"]
+    if any(k in t for k in ["has", "laugh", "हँस"]): return [["express", "laughing", 0.6]]
+    if any(k in t for k in ["gussa", "angry", "गुस्सा"]): return [["express", "angry", 0.6]]
+    if any(k in t for k in ["udas", "sad", "उदास"]): return [["express", "sad", 0.6]]
+    if any(k in t for k in ["hairan", "surpris", "हैरान"]): return [["express", "surprised", 0.6]]
+    if any(k in t for k in ["ishara", "point", "इशारा"]): return [["point"]]
+    if any(k in t for k in ["wave", "haath hil"]): return ["wave"]
+    if "thumbs" in t: return ["thumbsUp"]
+    if any(k in t for k in ["nod", "sir hil"]): return ["nod"]
+    return ["idle"]
+
+def dog_action(t):
+    if any(k in t for k in ["poonch", "wag", "hilata", "hilati", "पूँछ", "हिलाता", "हिलाती"]): return ["wagTail"]
+    if any(k in t for k in ["kood", "jump", "कूद"]): return [["jump", 2]]
+    if any(k in t for k in ["baith", "sit", "बैठ"]): return ["sit"]
+    if any(k in t for k in ["daud", "bhaag", "chal", "walk", "run", "दौड़", "चल"]): return [["walk", 4, 140]]
+    if any(k in t for k in ["jeebh", "pant", "जीभ"]): return [["pant", 1.5]]
+    if any(k in t for k in ["has", "khush", "happy"]): return [["jump", 2]]
+    return ["wagTail"]
+
+def mood_of(text):
+    t = text.lower()
+    if "गुस्सा" in text or "gussa" in t: return "angry"
+    if "उदास" in text or "udas" in t: return "sad"
+    return "happy"
+
+def tts(text, voice, out):
+    if os.path.exists("/opt/hatch/bin/tts"):
+        subprocess.run(["/opt/hatch/bin/tts", "--text", text, "--voice", voice,
+                        "--language", "hi", "--format", "wav", "--output", out],
+                       check=True, stdout=subprocess.DEVNULL)
+        d = open(out, "rb").read()
+        open(out, "wb").write(d[d.find(b"RIFF"):])
+    elif shutil.which("espeak-ng"):
+        subprocess.run(["espeak-ng", "-v", "hi", "-w", out, text], check=True)
+    else:
+        raise RuntimeError("TTS nahi mila: Muse TTS ya espeak-ng install karo, ya ready voice WAV files do")
+
+def main(script_path, scene_id):
+    lines = [l.strip() for l in open(script_path, encoding="utf-8") if l.strip()]
+    full = " ".join(lines).lower()
+    present = []
+    for cid in CHARS:
+        if cid in who_in(full):
+            present.append(cid)
+    if not present:
+        present = ["guideuncle", "larry", "karry", "doono"]
+    characters = []
+    for cid in present:
+        c = CHARS[cid]
+        if c["person"]:
+            ch = {"height": c["height"], "id": cid, "name": cid, "x": c["x"]}
+            if cid == "guideuncle":
+                ch["faces"] = "larry"; ch["holds"] = "clipboard"
+            if cid == "larry":
+                ch["faces"] = "guideuncle"
+                if "phone" in full: ch["holds"] = "phone"
+            if cid == "karry":
+                ch["faces"] = "guideuncle"
+        else:
+            ch = {"height": c["height"], "name": cid, "species": cid, "x": c["x"]}
+        characters.append(ch)
+    script = []
+    n = 0
+    for line in lines:
+        if line.startswith("[") and line.endswith("]"):
+            t = line[1:-1].lower()
+            targets = [c for c in who_in(t) if c in present] or present
+            parts = []
+            for cid in targets:
+                act = person_action(t) if CHARS[cid]["person"] else dog_action(t)
+                if cid == "guideuncle" and ("baith" in t or "sit" in t):
+                    act = [["point"]]
+                parts.append({"do": act, "who": cid})
+            if len(parts) == 1:
+                script.append(parts[0])
+            else:
+                script.append({"together": parts})
+            continue
+        m = re.match(r"([^:]+):\s*(.+)", line)
+        if not m:
+            continue
+        name, dialogue = m.group(1).strip().lower(), m.group(2).strip()
+        cid = next((k for k, c in CHARS.items() if any(a == name or a in name for a in c["aliases"])), None)
+        if not cid or not CHARS[cid]["person"]:
+            continue
+        n += 1
+        audio = f"auto-{scene_id}-{n}.wav"
+        tts(dialogue, CHARS[cid]["voice"], os.path.join(BASE, audio))
+        script.append({"audio": audio, "mood": mood_of(dialogue), "say": dialogue, "who": cid})
+    scene = {"background": {"preset": "home"}, "camera": False, "captions": False,
+             "characters": characters, "height": 720, "id": scene_id,
+             "script": script, "seed": 11, "width": 1280, "gap": 0.05}
+    out = os.path.join(BASE, f"scene-{scene_id}.json")
+    json.dump(scene, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    print(out, len(script), "entries")
+
+if __name__ == "__main__":
+    main(sys.argv[1], sys.argv[2])
