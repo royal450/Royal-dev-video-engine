@@ -902,7 +902,7 @@ export class RigSVG {
       // vươn ra nằm ngoài thân áo nên mặt nạ không che nó.
       // Đang BẾ con vật: cả hai tay ở lớp `tren` (dưới đây xếp tay xa ra sau con vật nếu quay hẳn 3/4) — để vào lớp sau chân
       // như tay xa thường lệ thì người bế mất hẳn một tay.
-      const cho = ben !== xa || s['phone' + ben] >= 0.5 || s.om >= 0.5 ? e.tren : ben === carryFront || (aimed >= 0.5 && !inward) ? e.xaTruoc : (carrying && ah < 0.8) || (aimed >= 0.9 && inward) ? e.tren : e.sauChan;
+      const cho = ben !== xa || s['phone' + ben] >= 0.5 || s.om >= 0.5 ? e.tren : ben === carryFront || (aimed >= 0.5 && !inward) || ah < 0.75 ? e.xaTruoc : (carrying && ah < 0.8) || (aimed >= 0.9 && inward) ? e.tren : e.sauChan;
       if (tay.parentNode !== cho) cho.appendChild(tay);
       // Tay đang HƯỚNG THEO MÀN HÌNH (`aim`) là tay đang diễn: không làm tối, dù nó là tay phía xa.
       const far = ben === (h > 0 ? 'R' : 'L'), mo = far && !carrying ? ah * (1 - clamp(s['aim' + ben], 0, 1)) : 0;
@@ -1222,6 +1222,8 @@ export class RigSVG {
       return { bat: 24 * v - gap * 0.2, cang: clamp(4 + gap + 6 * v + 16 * Math.max(0, v), 2, 150) };
     };
     const nL = tayNghieng(armAngle('L', 'cang'), s.vungL), nR = tayNghieng(armAngle('R', 'cang'), s.vungR);
+    // Tay XA đang nghỉ: dang nhẹ ra ngoài để bàn tay ló khỏi mép thân — không thì cả cánh tay nép sau thân, mất hẳn một tay.
+    if (xa && Math.abs(s['aim' + xa]) < 0.5 && !(this.holds[xa] && s['item' + xa] > 0.5)) (xa === 'L' ? nL : nR).bat += 22;
     // Tay đang CẦM ĐỒ thì nhìn nghiêng vẫn gập cẳng tay ngang trước bụng (bưng đồ). Nhân vật nghỉ ở dáng gập hờ thì
     // công thức trên chỉ gập ~50°: vừa quay người là cái cốc tụt từ ngang bụng xuống ngang hông trong hai khung hình.
     // Chỉ khi tay ấy đang Ở DÁNG CẦM: tay đang diễn (nâng cốc lên uống, vươn ra đưa đồ) mà vẫn bị ép về dáng bưng thì
@@ -1252,7 +1254,7 @@ export class RigSVG {
     // Tay XA nép vào sau thân ở giữa vòng quay. Hai vai dồn vào đều nhau, nên ở góc 3/4 cánh tay
     // xa (đang nằm sau thân) thò ra ngoài mép áo đúng một vệt mảnh kèm bàn tay — trông như một
     // nét vẽ thừa. Kéo chốt vai xa vào thêm, nhiều nhất ở giữa vòng, bằng 0 khi nhìn thẳng / nghiêng hẳn.
-    const tuck = Math.sin(Math.PI * Math.min(1, ah)) * 8;
+    const tuck = Math.sin(Math.PI * Math.min(1, ah)) * 3;
     if (h > 0) chotX.R -= tuck; else if (h < 0) chotX.L += tuck;
     const doiChot = {};
     // Tỉ lệ tay: mỗi đốt co giãn quanh khớp đầu của nó, khớp tiếp theo dời

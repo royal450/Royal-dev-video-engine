@@ -15,7 +15,7 @@ const NGHI = Object.freeze({
   x: 0, y: 0, mo: 1, co: 1, huong: 0,
   than: 0, tho: 0, vai: 0,
   dau: 0, dauX: 0, dauY: 0,
-  batL: 11, batR: 11, cangL: -17, cangR: -17, vungL: 0, vungR: 0,
+  batL: 24, batR: 24, cangL: 6, cangR: 6, vungL: 0, vungR: 0,
   duiL: 0, duiR: 0, ongL: 0, ongR: 0, nhacL: 0, nhacR: 0,
   seat: 0,                 // 0…1 ngồi: đùi rút ngắn về phía người xem, ống chân giữ nguyên (xem apDung)
   ride: 0,                 // 0…1 CẦM LÁI xe máy (`ride`): nghiêng hẳn, đùi nằm ngang ra trước, hai tay nắm tay lái (xem apDung)
