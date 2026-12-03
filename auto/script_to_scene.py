@@ -16,8 +16,10 @@ CHARS = {
                    "voice": "avocado_v2:vdc_22255", "height": 660, "x": 270, "person": True},
     "larry": {"aliases": ["larry", "ladka", "aadmi", "boy", "beta", "bhai", "लड़का", "आदमी", "बेटा", "भाई"], "voice": "avocado_v2:qvd_00325", "height": 560, "x": 540, "person": True},
     "karry": {"aliases": ["karry", "carry", "ladki", "aurat", "girl", "woman", "beti", "behen", "लड़की", "औरत", "बेटी", "बहन"], "voice": "avocado_v2:Vanessa", "height": 560, "x": 770, "person": True},
-    "doono": {"aliases": ["doono"], "voice": None, "height": 300, "x": 960, "person": False},
+    "doono": {"aliases": ["doono", "dog", "kutta", "puppy", "कुत्ता", "पिल्ला"], "voice": None, "height": 300, "x": 960, "person": False},
 }
+
+DOG_CUES = ["doono", "dog", "kutta", "puppy", "कुत्ता", "पिल्ला", "poonch", "पूँछ"]
 
 def who_in(text):
     t = text.lower()
@@ -227,8 +229,11 @@ def main(script_path, scene_id):
     for cid in CHARS:
         if cid in who_in(full):
             present.append(cid)
+    # Doono rule: script me dog ho tabhi Doono ayega, warna video me nahi ayega
+    if not any(k in full for k in DOG_CUES):
+        present = [c for c in present if c != "doono"]
     if not present:
-        present = ["guideuncle", "larry", "karry", "doono"]
+        present = ["guideuncle", "larry", "karry"]
     characters = []
     for cid in present:
         c = CHARS[cid]

@@ -93,7 +93,7 @@ def main(path):
             continue
         m = re.match(r"([^:]+):\s*(.+)", line)
         if not m:
-            fixed.append("[Larry aur Karry chalte hain, Doono poonch hilata hai]")
+            fixed.append("[Larry aur Karry chalte hain]")
             notes.append(f"Line {i}: format galat tha, default action lagaya")
             has_action = True
             continue
