@@ -54,6 +54,7 @@ def main(path):
     fixed, notes = [], []
     dialogues = 0
     has_action = False
+    first_name = None
     for i, raw in enumerate(lines, 1):
         line = raw.strip()
         if not line: continue
@@ -95,6 +96,7 @@ def main(path):
         if not DEVANAGARI.search(dialogue):
             dialogue, changed = to_devanagari(dialogue)
             notes.append(f"Line {i}: dialogue Devanagari me badla" if changed else f"Line {i}: dialogue Roman hai, warning ke saath rakha")
+        if first_name is None: first_name = good
         new_lines = split_dialogue(good, dialogue)
         if len(new_lines) > 1: notes.append(f"Line {i}: lamba dialogue {len(new_lines)} lines me baanta")
         fixed.extend(new_lines); dialogues += len(new_lines)
@@ -102,7 +104,7 @@ def main(path):
         print("HARD STOP: script me koi usable dialogue nahi bacha. Render nahi hoga.")
         return 1
     if not has_action:
-        fixed.insert(1, "[Larry aur Karry chalte hain, Doono poonch hilata hai]")
+        fixed.insert(1, f"[{first_name or 'Guide Uncle'} chalta hai]")
         notes.append("Koi action nahi tha, default action lagaya")
     out = path.replace(".txt", "-corrected.txt")
     open(out, "w", encoding="utf-8").write("\n".join(fixed) + "\n")
