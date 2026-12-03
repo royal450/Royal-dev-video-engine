@@ -47,6 +47,7 @@ def person_action(t):
     if any(k in t for k in ["gir", "fall", "गिर"]): return [["express", "surprised", 0.6], "sitOnFloor"]
     if any(k in t for k in ["chhup", "hide", "छुप"]): return [["express", "scared", 0.6], "sitOnFloor"]
     if any(k in t for k in ["so jata", "so jati", "sleep", "सो"]): return ["sitOnFloor", ["idle"]]
+    if any(k in t for k in ["thappad", "slap", "थप्पड़", "चांटा"]): return [["point"]]
     if any(k in t for k in ["khada", "khade", "stand", "खड़ा", "खड़े"]): return [["idle", 1.0]]
     if any(k in t for k in ["kha", "eat", "खा", "pee", "drink", "paani", "पी"]): return [["point"], ["nod"]]
     if any(k in t for k in ["lad", "fight", "लड़"]): return [["point"], ["run", 50]]
@@ -112,6 +113,38 @@ def parse_ratio(lines):
             return (W, H, False, RATIOS[(9, 16)][3] if H > W else RATIOS[(16, 9)][3])
     return RATIOS[(16, 9)]
 
+BACKGROUND_KEYWORDS = [
+    ("dam", ["bandh", "dam", "बांध", "three gorges"]),
+    ("fields", ["khet", "chawal", "fasal", "rice", "field", "खेत", "चावल", "फसल"]),
+    ("river", ["nadi", "river", "yangtze", "नदी", "यांग्त्ज़े", "यांग्त्जे"]),
+    ("mountains", ["pahad", "parvat", "glacier", "barf", "tibet", "mountain", "पहाड़", "पर्वत", "बर्फ", "ग्लेशियर", "तिब्बत"]),
+    ("rain", ["baarish", "barish", "rain", "बारिश", "बरसात"]),
+    ("night", ["raat", "night", "chand", "चाँद", "रात", "तारा"]),
+    ("sea", ["samundar", "sea", "beach", "समुद्र", "सागर"]),
+    ("desert", ["regist", "desert", "रेगिस्तान"]),
+    ("cave", ["gufa", "cave", "गुफा"]),
+    ("ruins", ["khandhar", "mandir", "ruins", "temple", "purana shahar", "खंडहर", "मंदिर", "पुराना शहर"]),
+    ("jungle", ["jungle", "jangal", "forest", "जंगल", "वन"]),
+    ("village", ["gaon", "village", "गाँव", "गांव"]),
+    ("home", ["ghar", "home", "room", "घर", "कमरा"]),
+]
+
+def choose_background(lines):
+    text = " ".join(lines).lower()
+    m = re.search(r"background\s*:\s*([a-z]+)", text)
+    if m:
+        name = m.group(1)
+        aliases = {"nadi": "river", "pahad": "mountains", "khet": "fields", "bandh": "dam", "jangal": "jungle", "gaon": "village", "raat": "night", "baarish": "rain", "samundar": "sea", "gufa": "cave"}
+        name = aliases.get(name, name)
+        if name in {bg for bg, _ in BACKGROUND_KEYWORDS}:
+            return name
+    best, best_score = "home", 0
+    for bg, words in BACKGROUND_KEYWORDS:
+        score = sum(text.count(w) for w in words)
+        if score > best_score:
+            best, best_score = bg, score
+    return best
+
 def main(script_path, scene_id):
     lines = [l.strip() for l in open(script_path, encoding="utf-8") if l.strip()]
     W, H, CAM, HEIGHTS = parse_ratio(lines)
@@ -169,7 +202,7 @@ def main(script_path, scene_id):
         audio = f"auto-{scene_id}-{n}.wav"
         tts(dialogue, CHARS[cid]["voice"], os.path.join(BASE, audio))
         script.append({"audio": audio, "mood": mood_of(dialogue), "say": dialogue, "who": cid})
-    scene = {"background": {"preset": "home"}, "camera": CAM, "captions": False,
+    scene = {"background": {"animated": choose_background(lines)}, "camera": CAM, "captions": False,
              "characters": characters, "height": H, "id": scene_id,
              "script": script, "seed": 11, "width": W, "gap": 0.05}
     out = os.path.join(BASE, f"scene-{scene_id}.json")

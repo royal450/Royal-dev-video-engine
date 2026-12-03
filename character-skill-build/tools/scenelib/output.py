@@ -47,7 +47,7 @@ def copy_runtime(st):
 
 def write_page(st):
     """The index.html text of the composition (total duration still a placeholder)."""
-    args, body, camera_code, caption_code, card_code, depth_code = st.take('args', 'body', 'camera_code', 'caption_code', 'card_code', 'depth_code')
+    args, background_motion_code, body, camera_code, caption_code, card_code, depth_code = st.take('args', 'background_motion_code', 'body', 'camera_code', 'caption_code', 'card_code', 'depth_code')
     drive_code, framing_code, height, lines, names, ride_code = st.take('drive_code', 'framing_code', 'height', 'lines', 'names', 'ride_code')
     scene, scene_id, settle_code, setup, sound_actions, style = st.take('scene', 'scene_id', 'settle_code', 'setup', 'sound_actions', 'style')
     t0_code, timeline_hook, view_code, voices, width = st.take('t0_code', 'timeline_hook', 'view_code', 'voices', 'width')
@@ -85,7 +85,7 @@ def write_page(st):
 
     const tl = gsap.timeline({{ paused: true{timeline_hook} }});
 {t0_code}
-    talk.addTo(tl, T0);{ride_code}
+    talk.addTo(tl, T0);{background_motion_code}{ride_code}
 {depth_code}{cage_code}{view_code}{settle_code}{caption_code}{card_code}{drive_code}
 {framing_code}    window.__timelines = window.__timelines || {{}};
     window.__timelines[{js(scene_id)}] = tl;
