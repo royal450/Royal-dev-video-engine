@@ -35,3 +35,13 @@ def main():
         print("Ready. Run: python auto/make_video.py auto/test-script.txt demo")
 if __name__ == "__main__":
     main()
+
+    # Background images: repo me base64 text me hain taaki clone ke saath download ho jayein.
+    import base64 as _b64
+    bg_src = pathlib.Path(__file__).parent / "backgrounds-b64"
+    bg_dst = pathlib.Path(__file__).parent / "backgrounds"
+    if bg_src.is_dir():
+        bg_dst.mkdir(exist_ok=True)
+        for f in sorted(bg_src.glob("*.b64")):
+            (bg_dst / f.name[:-4]).write_bytes(_b64.b64decode(f.read_text()))
+        print("Background images ready:", len(list(bg_dst.glob('*'))))
