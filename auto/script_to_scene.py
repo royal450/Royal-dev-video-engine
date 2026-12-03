@@ -47,6 +47,7 @@ def person_action(t):
     if any(k in t for k in ["gir", "fall", "गिर"]): return [["express", "surprised", 0.6], "sitOnFloor"]
     if any(k in t for k in ["chhup", "hide", "छुप"]): return [["express", "scared", 0.6], "sitOnFloor"]
     if any(k in t for k in ["so jata", "so jati", "sleep", "सो"]): return ["sitOnFloor", ["idle"]]
+    if any(k in t for k in ["khada", "khade", "stand", "खड़ा", "खड़े"]): return ["idle"]
     if any(k in t for k in ["kha", "eat", "खा", "pee", "drink", "paani", "पी"]): return [["point"], ["nod"]]
     if any(k in t for k in ["lad", "fight", "लड़"]): return [["point"], ["run", 50]]
     if any(k in t for k in ["pathar", "lakdi", "stone", "wood", "पत्थर", "लकड़ी"]): return [["point"], "thumbsUp"]
