@@ -116,7 +116,7 @@ def parse_ratio(lines):
 BACKGROUND_KEYWORDS = [
     ("temple", ["temple", "mandir", "मंदिर"]),
     ("snow", ["snow", "winter", "barf", "sardi", "बर्फ", "सर्दी"]),
-    ("underwater", ["underwater", "पानी के अंदर", "समुद्र के अंदर"]),
+    ("underwater", ["underwater", "paani ke andar", "pani ke andar", "samundar ke andar", "machhli", "पानी के अंदर", "समुद्र के अंदर", "मछली"]),
     ("island", ["island", "dweep", "द्वीप", "टापू"]),
     ("palace", ["palace", "mahal", "दरबार"]),
     ("battlefield", ["battle", "war", "yuddh", "युद्ध", "लड़ाई"]),
