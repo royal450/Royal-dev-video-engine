@@ -10,6 +10,8 @@ Requirements: Python 3, Node.js, Chrome/Chromium, ffmpeg, HyperFrames CLI, TTS (
 ## Run
 `python3 auto/make_video.py auto/test-script.txt demo`
 
+Fast preview ke liye: `python3 auto/make_video.py auto/test-script.txt demo --preview` (12fps preview, final render se tez). Voices cache hoti hain, dobara render me voice dobara nahi banti.
+
 ## Script format
 ```
 Guide Uncle: आज हम एक पुरानी कहानी सुनेंगे!

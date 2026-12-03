@@ -38,6 +38,10 @@ def person_action(t):
     if any(k in t for k in ["udas", "sad", "उदास"]): return [["express", "sad", 0.6]]
     if any(k in t for k in ["hairan", "surpris", "हैरान"]): return [["express", "surprised", 0.6]]
     if any(k in t for k in ["ishara", "point", "इशारा"]): return [["point"]]
+    if any(k in t for k in ["samjha", "explain", "समझा"]): return [["explain"]]
+    if any(k in t for k in ["taali", "cheer", "khushi se uchhal", "ताली"]): return ["cheer"]
+    if "phone" in t and any(k in t for k in ["dikha", "show", "दिखा"]): return ["showPhone"]
+    if any(k in t for k in ["dar", "scared", "डर"]): return [["express", "scared", 0.6]]
     if any(k in t for k in ["wave", "haath hil"]): return ["wave"]
     if "thumbs" in t: return ["thumbsUp"]
     if any(k in t for k in ["nod", "sir hil"]): return ["nod"]
@@ -49,6 +53,8 @@ def dog_action(t):
     if any(k in t for k in ["baith", "sit", "बैठ"]): return ["sit"]
     if any(k in t for k in ["daud", "bhaag", "chal", "walk", "run", "दौड़", "चल"]): return [["walk", 4, 140]]
     if any(k in t for k in ["jeebh", "pant", "जीभ"]): return [["pant", 1.5]]
+    if any(k in t for k in ["lot", "roll", "लोट"]): return ["rollOver"]
+    if any(k in t for k in ["jhuk", "bow", "झुक"]): return ["playBow"]
     if any(k in t for k in ["has", "khush", "happy"]): return [["jump", 2]]
     return ["wagTail"]
 
@@ -59,16 +65,24 @@ def mood_of(text):
     return "happy"
 
 def tts(text, voice, out):
+    import hashlib
+    cache_dir = os.path.join(BASE, "auto", "voice-cache")
+    os.makedirs(cache_dir, exist_ok=True)
+    cache = os.path.join(cache_dir, hashlib.sha1((voice + "|" + text).encode("utf-8")).hexdigest() + ".wav")
+    if os.path.exists(cache):
+        shutil.copyfile(cache, out)
+        return
     if os.path.exists("/opt/hatch/bin/tts"):
         subprocess.run(["/opt/hatch/bin/tts", "--text", text, "--voice", voice,
-                        "--language", "hi", "--format", "wav", "--output", out],
+                        "--language", "hi", "--format", "wav", "--output", cache],
                        check=True, stdout=subprocess.DEVNULL)
-        d = open(out, "rb").read()
-        open(out, "wb").write(d[d.find(b"RIFF"):])
+        d = open(cache, "rb").read()
+        open(cache, "wb").write(d[d.find(b"RIFF"):])
     elif shutil.which("espeak-ng"):
-        subprocess.run(["espeak-ng", "-v", "hi", "-w", out, text], check=True)
+        subprocess.run(["espeak-ng", "-v", "hi", "-w", cache, text], check=True)
     else:
         raise RuntimeError("TTS nahi mila: Muse TTS ya espeak-ng install karo, ya ready voice WAV files do")
+    shutil.copyfile(cache, out)
 
 def main(script_path, scene_id):
     lines = [l.strip() for l in open(script_path, encoding="utf-8") if l.strip()]

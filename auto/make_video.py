@@ -12,16 +12,18 @@ def run(cmd, cwd=None, env=None):
     if r.returncode != 0:
         print(r.stdout[-1500:]); sys.exit(r.returncode)
     return r.stdout
-def main(script, scene_id):
+def main(script, scene_id, preview=False):
     script = os.path.abspath(script)
     run(["python3", f"{BASE}/auto/script_autocorrect.py", script])
     corrected = script.replace(".txt", "-corrected.txt")
     run(["python3", f"{BASE}/auto/script_qc.py", corrected])
     run(["python3", f"{BASE}/auto/script_to_scene.py", corrected, scene_id], cwd=BASE)
     run(["python3", "tools/scene.py", "--force", f"{BASE}/scene-{scene_id}.json"], cwd=REPO, env=dict(os.environ, CHROME=CHROME))
-    out = f"{BASE}/{scene_id}.mp4"
-    run([HF, "render", "--fps", "24", "-o", out, f"{BASE}/{scene_id}"], env=dict(os.environ, PUPPETEER_EXECUTABLE_PATH=CHROME))
+    fps = "12" if preview else "24"
+    out = f"{BASE}/{scene_id}{'-preview' if preview else ''}.mp4"
+    run([HF, "render", "--fps", fps, "-o", out, f"{BASE}/{scene_id}"], env=dict(os.environ, PUPPETEER_EXECUTABLE_PATH=CHROME))
     probe = run(["ffprobe", "-hide_banner", "-show_entries", "format=duration", "-of", "csv=p=0", out])
     print(f"DONE {out} duration={probe.strip()}s")
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    args = [a for a in sys.argv[1:] if a != "--preview"]
+    main(args[0], args[1], preview="--preview" in sys.argv)
