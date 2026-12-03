@@ -392,9 +392,9 @@ export default (RigSVG) => mix(RigSVG, class {
     // Dồn trọng tâm quanh CHỖ ĐANG ĐỨNG (`x0`), không quanh giữa khung: nhân vật đã `walk` tới
     // một điểm đánh dấu mà dồn quanh 0 thì vừa mở miệng đã trượt về giữa khung và ở luôn đó.
     const x0 = s.x;
-    let atC = nhieu(0.2, 0.9), ben = ngauNhien() < 0.5 ? 1 : -1;
+    let atC = nhieu(1.2, 1.8), ben = ngauNhien() < 0.5 ? 1 : -1;
     while (atC < D) {
-      const doi = nhieu(0.7, 1.3);
+      const doi = nhieu(1.2, 1.8);
       // Nhịp dồn trọng tâm phải XONG trước khi câu nói kết thúc: nhịp nào còn chạy lúc `_khep`
       // đưa người về chỗ cũ thì nó thắng, và nhân vật dừng lại ở tư thế lệch.
       if (atC + doi > D - 0.05) break;
@@ -403,8 +403,8 @@ export default (RigSVG) => mix(RigSVG, class {
       // quan bắt được nó ngay (đo được đỉnh quay lại 0.57 ở `x`).
       if (ngauNhien() < 0.7) ben = -ben;
       const manh = nhieu(0.45, 1);
-      t.to(s, { x: x0 + ben * 2.3 * manh, duiL: ben * 3.0 * manh, duiR: -ben * 3.0 * manh,
-                ongL: -ben * 2.0 * manh, ongR: ben * 2.0 * manh,
+      t.to(s, { x: x0 + ben * 1.4 * manh, duiL: ben * 1.6 * manh, duiR: -ben * 1.6 * manh,
+                ongL: -ben * 1.0 * manh, ongR: ben * 1.0 * manh,
                 duration: doi, ease: 'sine.inOut' }, atC);
       atC += doi + nhieu(0.9, 3.2);
     }
