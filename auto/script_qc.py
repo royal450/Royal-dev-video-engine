@@ -8,7 +8,10 @@ Exit 0 = PASS (warnings ok), 1 = FAIL (errors found).
 import json, re, sys, os, datetime
 
 NAMES = {"guide uncle": "guideuncle", "giud uncle": "guideuncle", "guideuncle": "guideuncle",
-         "uncle": "guideuncle", "larry": "larry", "karry": "karry", "carry": "karry", "doono": "doono"}
+         "uncle": "guideuncle", "larry": "larry", "karry": "karry", "carry": "karry", "doono": "doono",
+         "ladka": "larry", "aadmi": "larry", "boy": "larry", "man": "larry", "beta": "larry", "bhai": "larry",
+         "ladki": "karry", "aurat": "karry", "girl": "karry", "woman": "karry", "beti": "karry", "behen": "karry",
+         "bujurg": "guideuncle", "buzurg": "guideuncle", "budha": "guideuncle", "old man": "guideuncle", "dada": "guideuncle", "grandpa": "guideuncle"}
 ACTION_WORDS = ["daud", "bhaag", "run", "chal", "walk", "baith", "sit", "has", "laugh", "gussa",
                 "angry", "udas", "sad", "hairan", "surpris", "ishara", "point", "wave", "haath hil",
                 "thumbs", "nod", "sir hil", "poonch", "wag", "kood", "jump", "jeebh", "pant", "khush",

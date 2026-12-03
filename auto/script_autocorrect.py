@@ -18,9 +18,21 @@ ROMAN_MAP = {"aaj": "आज", "hum": "हम", "kahani": "कहानी", "sun
              "pakka": "पक्का", "wala": "वाला", "promise": "वादा", "jisme": "जिसमें", "saari": "सारी"}
 DEVANAGARI = re.compile(r"[\u0900-\u097F]")
 
-def fix_name(name):
+ROLE_ELDER = {"bujurg", "buzurg", "budha", "old", "dada", "grandpa", "बुजुर्ग", "बूढ़ा", "दादा"}
+ROLE_FEMALE = {"ladki", "aurat", "girl", "woman", "female", "beti", "behen", "लड़की", "औरत", "बेटी", "बहन"}
+ROLE_MALE = {"ladka", "aadmi", "boy", "man", "male", "beta", "bhai", "लड़का", "आदमी", "बेटा", "भाई"}
+
+def fix_name(name, dialogue=""):
     key = name.strip().lower()
     if key in NAMES: return NAMES[key], None
+    tokens = set(re.split(r"[^\w\u0900-\u097F]+", key)) - {""}
+    # Role rule: bujurg/old man -> Guide Uncle, female -> Karry, male -> Larry
+    if tokens & ROLE_ELDER: return "Guide Uncle", f"role se assign: '{name.strip()}' -> 'Guide Uncle'"
+    if tokens & ROLE_FEMALE: return "Karry", f"role se assign: '{name.strip()}' -> 'Karry'"
+    if tokens & ROLE_MALE: return "Larry", f"role se assign: '{name.strip()}' -> 'Larry'"
+    d = dialogue.lower()
+    if any(k in d for k in ["rahi", "karti", "gayi", "ti hoon", "रही", "करती", "गयी", "गई", "ती हूँ", "ती है"]): return "Karry", f"role se assign: '{name.strip()}' -> 'Karry'"
+    if any(k in d for k in ["raha", "karta", "gaya", "ta hoon", "रहा", "करता", "गया", "ता हूँ", "ता है"]): return "Larry", f"role se assign: '{name.strip()}' -> 'Larry'"
     close = difflib.get_close_matches(key, list(NAMES), n=1, cutoff=0.6)
     if close: return NAMES[close[0]], f"naam sudhara: '{name.strip()}' -> '{NAMES[close[0]]}'"
     return None, f"naam samajh nahi aaya: '{name.strip()}'"
@@ -86,7 +98,7 @@ def main(path):
             has_action = True
             continue
         name, dialogue = m.group(1), m.group(2).strip()
-        good, note = fix_name(name)
+        good, note = fix_name(name, dialogue)
         if note: notes.append(f"Line {i}: {note}")
         if good is None: continue
         if good == "Doono":

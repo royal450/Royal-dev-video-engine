@@ -12,10 +12,10 @@ import json, re, shutil, subprocess, sys, os
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHARS = {
-    "guideuncle": {"aliases": ["guide uncle", "giud uncle", "giuduncle", "guideuncle", "uncle"],
+    "guideuncle": {"aliases": ["guide uncle", "giud uncle", "giuduncle", "guideuncle", "uncle", "bujurg", "buzurg", "budha", "old man", "dada", "grandpa", "बुजुर्ग", "बूढ़ा", "दादा"],
                    "voice": "avocado_v2:vdc_22255", "height": 660, "x": 270, "person": True},
-    "larry": {"aliases": ["larry"], "voice": "avocado_v2:qvd_00325", "height": 560, "x": 540, "person": True},
-    "karry": {"aliases": ["karry", "carry"], "voice": "avocado_v2:Vanessa", "height": 560, "x": 770, "person": True},
+    "larry": {"aliases": ["larry", "ladka", "aadmi", "boy", "beta", "bhai", "लड़का", "आदमी", "बेटा", "भाई"], "voice": "avocado_v2:qvd_00325", "height": 560, "x": 540, "person": True},
+    "karry": {"aliases": ["karry", "carry", "ladki", "aurat", "girl", "woman", "beti", "behen", "लड़की", "औरत", "बेटी", "बहन"], "voice": "avocado_v2:Vanessa", "height": 560, "x": 770, "person": True},
     "doono": {"aliases": ["doono"], "voice": None, "height": 300, "x": 960, "person": False},
 }
 
@@ -188,6 +188,23 @@ def choose_background_spec(lines):
     import glob as _glob
     chosen = choose_background(lines)
     bg_dir = os.path.join(BASE, "backgrounds")
+    vids = sorted(_glob.glob(os.path.join(bg_dir, "*.mp4")) + _glob.glob(os.path.join(bg_dir, "*.webm")) + _glob.glob(os.path.join(bg_dir, "*.mov")))
+    if vids:
+        text = " ".join(lines).lower()
+        for vid in vids:
+            stem = os.path.splitext(os.path.basename(vid))[0].lower()
+            if stem == chosen or stem.startswith(chosen):
+                return {"video": "backgrounds/" + os.path.basename(vid)}
+        for vid in vids:
+            stem = os.path.splitext(os.path.basename(vid))[0].lower()
+            if any(w in text for w in stem.replace("-", " ").split()):
+                return {"video": "backgrounds/" + os.path.basename(vid)}
+    # video file pehle: backgrounds/<scene>.mp4 mile to wahi lagega (seamless loop)
+    vids = sorted(_glob.glob(os.path.join(bg_dir, "*.mp4")))
+    for vid in vids:
+        stem = os.path.splitext(os.path.basename(vid))[0]
+        if stem == chosen or stem.startswith(chosen):
+            return {"video": "backgrounds/" + os.path.basename(vid)}
     imgs = sorted(_glob.glob(os.path.join(bg_dir, "*.png")) + _glob.glob(os.path.join(bg_dir, "*.jpg")) + _glob.glob(os.path.join(bg_dir, "*.jpeg")) + _glob.glob(os.path.join(bg_dir, "*.webp")))
     if imgs:
         text = " ".join(lines).lower()
