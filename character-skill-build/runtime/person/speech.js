@@ -403,8 +403,9 @@ export default (RigSVG) => mix(RigSVG, class {
       // quan bắt được nó ngay (đo được đỉnh quay lại 0.57 ở `x`).
       if (ngauNhien() < 0.7) ben = -ben;
       const manh = nhieu(0.45, 1);
-      t.to(s, { x: x0 + ben * 1.4 * manh, duiL: ben * 1.6 * manh, duiR: -ben * 1.6 * manh,
-                ongL: -ben * 1.0 * manh, ongR: ben * 1.0 * manh,
+      const STILL = typeof window !== 'undefined' && window.innerHeight > window.innerWidth;
+      t.to(s, { x: STILL ? x0 : x0 + ben * 1.4 * manh, duiL: STILL ? 0 : ben * 1.6 * manh, duiR: STILL ? 0 : -ben * 1.6 * manh,
+                ongL: STILL ? 0 : -ben * 1.0 * manh, ongR: STILL ? 0 : ben * 1.0 * manh,
                 duration: doi, ease: 'sine.inOut' }, atC);
       atC += doi + nhieu(0.9, 3.2);
     }
