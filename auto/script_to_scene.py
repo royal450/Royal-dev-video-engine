@@ -114,6 +114,10 @@ def parse_ratio(lines):
     return RATIOS[(16, 9)]
 
 BACKGROUND_KEYWORDS = [
+    ("classroom", ["school", "classroom", "class", "teacher", "स्कूल", "विद्यालय", "कक्षा", "अध्यापक"]),
+    ("library", ["library", "books", "book", "पुस्तकालय", "किताब", "किताबें"]),
+    ("playground", ["playground", "park", "play", "खेल", "मैदान", "झूला"]),
+    ("science", ["science", "lab", "experiment", "विज्ञान", "प्रयोग", "प्रयोगशाला"]),
     ("dam", ["bandh", "dam", "बांध", "three gorges"]),
     ("fields", ["khet", "chawal", "fasal", "rice", "field", "खेत", "चावल", "फसल"]),
     ("river", ["nadi", "river", "yangtze", "नदी", "यांग्त्ज़े", "यांग्त्जे"]),
@@ -144,6 +148,26 @@ def choose_background(lines):
         if score > best_score:
             best, best_score = bg, score
     return best
+
+
+def choose_background_spec(lines):
+    """User ke static background images pehle: backgrounds/ folder me script se match karta
+    image mile to wahi lagega, warna animated background fallback rahega taaki kami na ho."""
+    import glob as _glob
+    chosen = choose_background(lines)
+    bg_dir = os.path.join(BASE, "backgrounds")
+    imgs = sorted(_glob.glob(os.path.join(bg_dir, "*.png")) + _glob.glob(os.path.join(bg_dir, "*.jpg")) + _glob.glob(os.path.join(bg_dir, "*.jpeg")) + _glob.glob(os.path.join(bg_dir, "*.webp")))
+    if imgs:
+        text = " ".join(lines).lower()
+        for img in imgs:
+            stem = os.path.splitext(os.path.basename(img))[0].lower()
+            if stem == chosen or stem.startswith(chosen):
+                return {"image": os.path.join("backgrounds", os.path.basename(img))}
+        for img in imgs:
+            stem = os.path.splitext(os.path.basename(img))[0].lower()
+            if any(w in text for w in stem.replace("-", " ").replace("_", " ").split()):
+                return {"image": os.path.join("backgrounds", os.path.basename(img))}
+    return {"animated": chosen}
 
 def main(script_path, scene_id):
     lines = [l.strip() for l in open(script_path, encoding="utf-8") if l.strip()]
@@ -204,7 +228,7 @@ def main(script_path, scene_id):
         audio = f"auto-{scene_id}-{n}.wav"
         tts(dialogue, CHARS[cid]["voice"], os.path.join(BASE, audio), lang)
         script.append({"audio": audio, "mood": mood_of(dialogue), "say": dialogue, "who": cid})
-    scene = {"background": {"animated": choose_background(lines)}, "camera": CAM, "captions": False,
+    scene = {"background": choose_background_spec(lines), "camera": CAM, "captions": False,
              "characters": characters, "height": H, "id": scene_id,
              "script": script, "seed": 11, "width": W, "gap": 0.15, "slowZoom": True}
     out = os.path.join(BASE, f"scene-{scene_id}.json")
