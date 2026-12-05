@@ -39,6 +39,24 @@ def person_action(t):
     if any(k in t for k in ["gussa", "angry", "गुस्सा"]): return [["express", "angry", 0.6]]
     if any(k in t for k in ["udas", "sad", "उदास"]): return [["express", "sad", 0.6]]
     if any(k in t for k in ["hairan", "surpris", "हैरान"]): return [["express", "surprised", 0.6]]
+    if any(k in t for k in ["shock", "sochked", "चौंक", "chaunk"]): return [["express", "shocked", 0.9]]
+    if any(k in t for k in ["soch", "think", "सोच"]): return [["express", "thinking", 1.2]]
+    if any(k in t for k in ["dar", "scared", "afraid", "डर"]): return [["express", "scared", 1.2]]
+    if any(k in t for k in ["rona", "cry", "रो"]): return [["express", "crying", 1.4]]
+    if any(k in t for k in ["confus", "samajh nahi", "कन्फ्यूज़"]): return [["express", "confused", 1.0]]
+    if any(k in t for k in ["excited", "wah", "वाह"]): return [["express", "excited", 1.0]]
+    if any(k in t for k in ["proud", "garv", "गर्व"]): return [["express", "proud", 1.2]]
+    if any(k in t for k in ["sharma", "shy", "शर्मा"]): return [["express", "shy", 1.0]]
+    if any(k in t for k in ["curious", "jigyasa", "जिज्ञासा"]): return [["express", "curious", 1.0]]
+    if any(k in t for k in ["relieved", "bach gaya", "बच गया"]): return [["express", "relieved", 1.2]]
+    if any(k in t for k in ["determined", "karunga", "करूँगा"]): return [["express", "determined", 1.0]]
+    if any(k in t for k in ["bored", "bor", "बोर"]): return [["express", "bored", 1.2]]
+    if any(k in t for k in ["chakkar", "dizzy", "चक्कर"]): return [["express", "dizzy", 1.2]]
+    if any(k in t for k in ["bimar", "sick", "बीमार"]): return [["express", "sick", 1.2]]
+    if any(k in t for k in ["jalan", "jealous", "जलन"]): return [["express", "jealous", 1.0]]
+    if any(k in t for k in ["chinta", "worried", "चिंता"]): return [["express", "worried", 1.0]]
+    if any(k in t for k in ["thak", "tired", "थक"]): return [["express", "tired", 1.2]]
+    if any(k in t for k in ["neend", "sleepy", "नींद"]): return [["express", "sleepy", 1.6]]
     if any(k in t for k in ["ishara", "point", "इशारा"]): return [["point"]]
     if any(k in t for k in ["samjha", "explain", "समझा"]): return [["point"], ["nod"]]
     if any(k in t for k in ["taali", "cheer", "khushi se uchhal", "ताली"]): return ["cheer"]
@@ -73,10 +91,39 @@ def dog_action(t):
     if any(k in t for k in ["has", "khush", "happy"]): return [["jump", 1.2]]
     return [["wagTail", 6]]
 
+EXPRESSION_KEYWORDS = [
+    ("shocked", ["शॉक", "चौंक", "shock", "shocked", "chaunk", "sochked"]),
+    ("scared", ["डर", "भूत", "dar", "darna", "dara", "scared", "afraid", "bhoot"]),
+    ("crying", ["रो", "आँसू", "rona", "ro raha", "ro rahi", "cry", "crying", "aansu"]),
+    ("thinking", ["सोच", "soch", "sochna", "think", "thinking", "hmm"]),
+    ("confused", ["समझ नहीं", "कन्फ्यूज़", "confus", "samajh nahi", "samajh nhi"]),
+    ("curious", ["क्यों", "कैसे", "जिज्ञासा", "kyon", "kyun", "kaise", "curious", "jigyasa"]),
+    ("excited", ["वाह", "मज़ा", "wah", "maza", "excited", "mazaa", "शानदार"]),
+    ("laughing", ["हँस", "हा हा", "has", "hans", "laugh", "haha"]),
+    ("angry", ["गुस्सा", "gussa", "angry", "नाराज़", "naraz"]),
+    ("sad", ["उदास", "दुख", "udas", "dukh", "sad"]),
+    ("worried", ["चिंता", "परेशान", "chinta", "pareshan", "worried", "tension"]),
+    ("surprised", ["अरे", "सच में", "are", "sach me", "surpris", "hairan", "हैरान"]),
+    ("proud", ["गर्व", "मैंने किया", "garv", "proud", "maine kiya"]),
+    ("shy", ["शर्मा", "शर्म", "sharma", "sharm", "shy"]),
+    ("relieved", ["बच गया", "शुक्र", "bach gaya", "shukr", "relieved", "bach gaye"]),
+    ("determined", ["करूँगा", "करूंगा", "ज़रूर कर", "karunga", "karungi", "determined", "pakka kar"]),
+    ("bored", ["बोर", "bor", "bored", "ऊब"]),
+    ("dizzy", ["चक्कर", "chakkar", "dizzy"]),
+    ("sick", ["बीमार", "तबीयत", "bimar", "tabiyat", "sick"]),
+    ("jealous", ["जलन", "jalan", "jealous"]),
+    ("tired", ["थक", "thak", "tired"]),
+    ("sleepy", ["नींद", "neend", "sleepy", "sona hai"]),
+    ("embarrassed", ["शर्मिंदा", "गलती हो गई", "galti ho gayi", "embarrass"]),
+]
+
 def mood_of(text):
     t = text.lower()
-    if "गुस्सा" in text or "gussa" in t: return "angry"
-    if "उदास" in text or "udas" in t: return "sad"
+    for mood, keys in EXPRESSION_KEYWORDS:
+        if any(k in text or k in t for k in keys):
+            return mood
+    if "?" in text:
+        return "curious"
     return "happy"
 
 def tts(text, voice, out, lang="hi"):
@@ -233,7 +280,7 @@ def main(script_path, scene_id):
     if not any(k in full for k in DOG_CUES):
         present = [c for c in present if c != "doono"]
     if not present:
-        present = ["guideuncle", "larry", "karry"]
+        present = ["larry"]  # Larry is the priority/default character (user, 2026-12-05)
     characters = []
     for cid in present:
         c = CHARS[cid]

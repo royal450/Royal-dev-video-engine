@@ -44,8 +44,14 @@ export default (RigSVG) => mix(RigSVG, class {
     // và nhân vật lo lắng cứ mở miệng là cười.
     const corner = (value) => face.cuoi * 0.9 + (value - 0.45) * 0.22;
     // Mắt chỉ khép MỘT PHẦN so với nét mặt đứng yên: nói mà mắt lim dim (vui, cười) thì thành ra nhếch mép, buồn ngủ.
-    const eyes = (face.matY || 0) * 0.35;
-    return { start: { mayL: face.mayL ?? 0, mayR: face.mayR ?? 0, cuoi: corner(smile), matY: eyes }, corner, eyes };
+    // Khóc/sợ/sốc thì mắt giữ gần nét gốc — khép một phần là mất hẳn cảm xúc.
+    const eyes = (face.matY || 0) * (['crying', 'scared', 'shocked', 'thinking', 'confused', 'laughing'].includes(mood) ? 0.8 : 0.35);
+    // Cả nét mặt đi theo câu nói, không chỉ mày và khoé miệng: đầu cúi khi nghĩ, vai co khi sợ,
+    // nước mắt (khoc), má đỏ (doMa), mồ hôi (moHoi) phải hiện suốt câu — thiếu là mặt nói một đằng, cảm xúc một nẻo.
+    const start = { mayL: face.mayL ?? 0, mayR: face.mayR ?? 0, cuoi: corner(smile), matY: eyes,
+      dau: face.dau || 0, dauY: face.dauY || 0, dauX: face.dauX || 0, nhinY: face.nhinY || 0,
+      vai: face.vai || 0, khoc: face.khoc || 0, doMa: face.doMa || 0, moHoi: face.moHoi || 0 };
+    return { start, corner, eyes };
   }
 
   _khauHinh(t, soAm, nhip, corner = (value) => value) {
@@ -168,6 +174,9 @@ export default (RigSVG) => mix(RigSVG, class {
       { lead: [22, -112], other: null },           // đặt tay lên ngực
       { lead: [16, 50], other: [16, 50] },         // mở cả hai tay
       { lead: [18, 66], other: [12, 40] },         // hai tay, tay chủ đạo cao hơn
+      { lead: [38, 10], other: null },             // chỉ tay ra phía trước (nhấn ý)
+      { lead: [30, 42], other: [30, 42] },         // hai tay giơ ngang ngực
+      { lead: [24, -40], other: null },            // tay gập nhẹ trước bụng (đếm ý)
     ];
     // Dáng nào gần trùng tư thế nghỉ của nhân vật thì bỏ: người nghỉ ở dáng đan tay (cẳng −97°) mà "đặt tay lên
     // ngực" (−112°) là cánh tay nhích 15° — cả câu nói không thấy một cử chỉ nào.
@@ -179,7 +188,7 @@ export default (RigSVG) => mix(RigSVG, class {
     // Một cử chỉ trọn vẹn (lấy đà → đưa tay → giữ → về nền) cần gần hai giây. Mốc nào sát mốc trước quá thì bỏ:
     // hai cử chỉ gối lên nhau là hai tween cùng giành một khớp, và cánh tay nhảy cóc giữa chừng.
     const anchors = [];
-    for (const a of moc) if (!anchors.length || a - anchors[anchors.length - 1] >= 2.1) anchors.push(a);
+    for (const a of moc) if (!anchors.length || a - anchors[anchors.length - 1] >= 1.25) anchors.push(a);
     // NHỊP NHỎ theo trọng âm (`beats`): một cái nhấn tay vài độ rồi về, đúng lúc người nói nhấn giọng. Nhịp chỉ
     // được đặt vào chỗ khớp tay đang RẢNH — trong lúc giữ một dáng, hoặc lúc tay nằm ở nền giữa hai cử chỉ — để
     // không tween nào giành khớp với tween nào.
@@ -212,7 +221,7 @@ export default (RigSVG) => mix(RigSVG, class {
       // Thời gian đưa tay dài nhất trong các tay tham gia (đường đi càng dài càng lâu, xem bên dưới).
       const travel = Math.max(Math.abs(pose.lead[1] - base(lead)[1]), other && pose.other ? Math.abs(pose.other[1] - base(other)[1]) : 0);
       const longest = clamp(travel / 300, 0.36, 0.62) + 0.17;                 // + nhịp trễ của tay phụ và của cẳng tay
-      const hold = clamp((next - a) - 0.16 - longest - 0.85, 0.25, 1.5);
+      const hold = clamp((next - a) - 0.16 - longest - 0.85, 0.2, 0.9);
       const stroke = a + 0.16;
       let release = stroke + longest + hold, handOver = false;
       if (release + 0.8 > next) {
@@ -352,7 +361,7 @@ export default (RigSVG) => mix(RigSVG, class {
    *    vào mệnh đề mới. Chia đều thì tay rơi vào giữa từ — đó chính là cái
    *    "cứng đơ": tay vẫn động nhưng động lệch chỗ nên não đọc ra máy móc.
    */
-  speakCues(cue, dur = null, { cuChi = true, mood = null, hand = null } = {}) {      // `{ text }` trong tham số thứ ba là LỜI cho `captions()`; rig không dùng tới
+  speakCues(cue, dur = null, { cuChi = true, mood = null, hand = null, walk = false } = {}) {      // `{ text }` trong tham số thứ ba là LỜI cho `captions()`; rig không dùng tới
     const t = this.tl(), s = this.s, tone = this._tone(mood, 0.4, 0.45);
     this.blinkTo = tone.eyes;
     this._stageSpeech(t, hand);
@@ -361,6 +370,16 @@ export default (RigSVG) => mix(RigSVG, class {
                   || (ds.length ? ds[ds.length - 1].end : 2);
     // Không có cue thì rơi về nhịp ước lượng, đừng đứng im mở mắt.
     if (!ds.length) return this.explain(null, D);
+
+    // VỪA ĐI VỪA NÓI: dáng đi ngang đã duyệt (walk trái–phải) suốt câu; chỉ miệng nói, tay vung theo bước.
+    if (walk) {
+      const x0 = s.x, d = this._doBuoc(380, true, true);
+      t.to(s, { huong: 1, duration: 0.35, ease: 'power2.inOut' }, 0);
+      const at1 = this._di(t, 0.14, d.buoc, 0.46, { kA: d.kA, chieu: 1, x: (b) => x0 + d.x(b) });
+      t.to(s, { huong: -1, duration: 0.35, ease: 'power2.inOut' }, at1);
+      const at2 = this._di(t, at1 + 0.14, d.buoc, 0.46, { kA: d.kA, chieu: -1, x: (b) => x0 + 380 - d.x(b) });
+      t.to(s, { x: x0, huong: 0, duration: 0.35, ease: 'power2.inOut' }, Math.max(at2, D - 0.35));
+    }
 
     // Nền CAO hơn `explain`: người dẫn tin giữ thế sẵn sàng, hai tay tách
     // nhau ngang bụng — không phải thế nghỉ đan tay. Giữa hai mệnh đề tay về
@@ -378,7 +397,7 @@ export default (RigSVG) => mix(RigSVG, class {
     // ~2px, dưới ngưỡng mắt thấy, còn xoay `dau` làm đổi pixel trên KHẮP đường
     // bao đầu. Hai kênh này KHÔNG đụng `dauY`/`than` — hai khoá đó do
     // `_cuChi` giữ, chồng tween lên nhau là đầu giằng co.
-    this._troi(t, 'dau', -3.4, 3.4, D, 1.0, 2.6);
+    this._troi(t, 'dau', -5.5, 5.5, D, 1.0, 2.6);
     this._troi(t, 'dauX', -4, 4, D, 0.9, 2.4);
 
     // ĐỨNG KHÔNG PHẢI LÀ ĐỨNG YÊN. Người đứng nói dồn trọng tâm qua lại giữa
@@ -392,9 +411,10 @@ export default (RigSVG) => mix(RigSVG, class {
     // Dồn trọng tâm quanh CHỖ ĐANG ĐỨNG (`x0`), không quanh giữa khung: nhân vật đã `walk` tới
     // một điểm đánh dấu mà dồn quanh 0 thì vừa mở miệng đã trượt về giữa khung và ở luôn đó.
     const x0 = s.x;
-    let atC = nhieu(1.2, 1.8), ben = ngauNhien() < 0.5 ? 1 : -1;
+    if (!walk) {
+    let atC = nhieu(0.2, 0.9), ben = ngauNhien() < 0.5 ? 1 : -1;
     while (atC < D) {
-      const doi = nhieu(1.2, 1.8);
+      const doi = nhieu(0.7, 1.3);
       // Nhịp dồn trọng tâm phải XONG trước khi câu nói kết thúc: nhịp nào còn chạy lúc `_khep`
       // đưa người về chỗ cũ thì nó thắng, và nhân vật dừng lại ở tư thế lệch.
       if (atC + doi > D - 0.05) break;
@@ -403,11 +423,11 @@ export default (RigSVG) => mix(RigSVG, class {
       // quan bắt được nó ngay (đo được đỉnh quay lại 0.57 ở `x`).
       if (ngauNhien() < 0.7) ben = -ben;
       const manh = nhieu(0.45, 1);
-      const STILL = typeof window !== 'undefined' && window.innerHeight > window.innerWidth;
-      t.to(s, { x: STILL ? x0 : x0 + ben * 1.4 * manh, duiL: STILL ? 0 : ben * 1.6 * manh, duiR: STILL ? 0 : -ben * 1.6 * manh,
-                ongL: STILL ? 0 : -ben * 1.0 * manh, ongR: STILL ? 0 : ben * 1.0 * manh,
+      t.to(s, { x: x0 + ben * 4.5 * manh, duiL: ben * 3.0 * manh + 2.5, duiR: -ben * 3.0 * manh - 2.5,
+                ongL: -ben * 2.0 * manh, ongR: ben * 2.0 * manh,
                 duration: doi, ease: 'sine.inOut' }, atC);
       atC += doi + nhieu(0.9, 3.2);
+    }
     }
 
     // MẮT ĐẢO THEO BƯỚC NHẢY, không theo hình sin. Mắt người không trôi đều —
@@ -445,9 +465,13 @@ export default (RigSVG) => mix(RigSVG, class {
       moc.push(c.end);
     }
     if (!moc.length && D > 1.6) moc.push(D * 0.35);
-    // KHÔNG chèn thêm mốc nữa. Bản trước chèn điểm giữa mọi quãng > 2.6s để
-    // "tay khỏi đứng" — đó chính là chỗ đẻ ra vơ tay. Tay đứng yên giữa hai cử
-    // chỉ là ĐÚNG; cái phải sống trong khoảng đó là mặt, đầu và hơi thở.
+    // Mốc ngẫu nhiên tự nhiên: người thật đổi dáng tay sau mỗi 0.5–3 s khi nói,
+    // không chờ hết mệnh đề. Chèn mốc cách mốc cũ ít nhất 1.3 s để cử chỉ kịp
+    // trọn bốn pha mà tay vẫn đổi dáng đều như người thật.
+    for (let rt = nhieu(0.5, 1.2); rt < D - 0.8; rt += nhieu(0.5, 3.0)) {
+      if (moc.every((m) => Math.abs(m - rt) >= 1.3)) moc.push(rt);
+    }
+    moc.sort((a, b) => a - b);
     // `cuChi: false` — ĐỨNG YÊN TAY, chỉ thở và nói. Người dẫn tin thật gần
     // như không khoát tay: họ đứng, để mặt và đầu gánh hết. Tay vẫn không chết
     // cứng vì hai cánh tay treo trong nhóm `tren`/`sau`, mà nhóm đó nhấc lên
@@ -456,7 +480,48 @@ export default (RigSVG) => mix(RigSVG, class {
     // TRỌNG ÂM lấy từ chính bộ cue: chỗ miệng mở to nhất (D), và âm tiết đầu tiên sau một quãng ngắt.
     const stress = [];
     ds.forEach((c, i) => { if (c.value === 'D' || (i && ds[i - 1].value === 'X' && c.value !== 'X' && c.value !== 'A')) stress.push(c.start); });
-    if (cuChi) this._cuChi(t, moc, D, stress, hand);
+    // Diễn tự nhiên theo cảm xúc của câu: nghĩ thì gãi đầu, sợ thì run và co tay,
+    // khóc thì nước mắt chảy suốt câu và vai nấc theo nhịp.
+    if (mood === 'thinking' || mood === 'confused') {
+      // Ngón trỏ chạm thái dương gõ nhịp ngẫu nhiên, mặt nghĩ rõ: mày lệch, mắt nhìn lên-ngang.
+      const k = this._freeHand();
+      const tap = (at) => {
+        t.to(s, { ['ovBat' + k]: 96, ['ovCang' + k]: 104, duration: 0.02 }, at);
+        t.set(s, { ['tay' + k]: 'chi' }, at + 0.05);
+        t.to(s, { ['ov' + k]: 1, dau: 7, dauY: 2, nhinY: -1.8, nhinX: 1.8, duration: 0.4, ease: 'power2.out' }, at);
+        for (const dt of [0.5, 0.95, 1.6, 2.1]) t.to(s, { ['ovCang' + k]: 96, duration: 0.11, ease: 'sine.inOut', yoyo: true, repeat: 1 }, at + dt);
+        t.to(s, { ['ovBat' + k]: 50, ['ovCang' + k]: 160, duration: 0.25, ease: 'sine.inOut' }, at + 2.5);
+        t.set(s, { ['tay' + k]: 'mo' }, at + 2.6);
+        t.to(s, { ['ov' + k]: 0, duration: 0.3, ease: 'sine.inOut' }, at + 2.75);
+      };
+      tap(0.3);
+      if (D > 5) tap(D * 0.55);
+    }
+    if (mood === 'laughing') {
+      // Cười lớn: thân nảy, đầu ngả sau, hai tay ôm bụng — buồn cười cả người.
+      t.to(s, { y: -7, duration: 0.16, ease: 'sine.inOut', yoyo: true, repeat: Math.max(3, Math.floor(D / 0.16)) }, 0.15);
+      t.to(s, { dau: -9, dauY: -3, duration: 0.3, ease: 'power2.out' }, 0.1);
+      for (const side of ['L', 'R']) {
+        if (this.holds[side] && s['item' + side] > 0.5) continue;
+        t.set(s, { ['tay' + side]: 'xoe' }, 0.1);
+        t.to(s, { ['bat' + side]: 16, ['cang' + side]: -92, duration: 0.35, ease: 'power2.out' }, 0.1);
+      }
+    }
+    if (mood === 'scared') {
+      t.to(s, { y: -2.4, duration: 0.09, ease: 'sine.inOut', yoyo: true, repeat: Math.max(4, Math.floor(D / 0.09)) }, 0.1);
+      t.to(s, { mayL: 0.9, mayR: 0.9, duration: 0.09, ease: 'sine.inOut', yoyo: true, repeat: Math.max(4, Math.floor(D / 0.09)) }, 0.1);
+      for (const side of ['L', 'R']) {
+        if (this.holds[side] && s['item' + side] > 0.5) continue;
+        t.set(s, { ['tay' + side]: 'mo' }, 0.05);
+        t.to(s, { ['bat' + side]: 24, ['cang' + side]: -78, duration: 0.3, ease: 'power2.out' }, 0.05);
+      }
+    }
+    if (mood === 'crying') {
+      t.set(s, { khoc: 1 }, 0.1);
+      t.fromTo(s, { khocY: 0 }, { khocY: 1, duration: 0.8, ease: 'power1.in', repeat: Math.max(1, Math.floor(D / 0.85)), repeatDelay: 0.05, immediateRender: false }, 0.15);
+      t.to(s, { vai: -4, duration: 0.16, ease: 'power2.out', yoyo: true, repeat: Math.max(3, Math.floor(D / 0.5)) }, 0.3);
+    }
+    if (cuChi && !walk && mood !== 'scared' && mood !== 'laughing') this._cuChi(t, moc, D, stress, hand);
 
     for (let b = nhieu(0.6, 1.2); b < D - 0.4; b += nhieu(1.8, 3.4)) this._chop(t, b);
     this.blinkTo = 0;

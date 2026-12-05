@@ -385,6 +385,7 @@ def turn_code(st, turn, where):
     # NỘI DUNG (bảng nằm bên kia khung hình so với người dẫn). Không thì người dẫn mở tay ra ngoài, quay lưng với nội dung.
     options = []
     if mood and 'say' in turn: options.append(f'mood: {js(mood)}')
+    if turn.get('walk') and 'say' in turn: options.append('walk: true')
     if scene.get('layout') == 'presenter' and width >= height and not who['_pet']: options.append(f"hand: {js('L' if float(who['x']) > width / 2 else 'R')}")
     elif not who['_pet'] and who['name'] in hiders and hiders[who['name']] in names:
         pet = names[hiders[who['name']]]

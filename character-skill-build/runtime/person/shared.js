@@ -15,7 +15,7 @@ const NGHI = Object.freeze({
   x: 0, y: 0, mo: 1, co: 1, huong: 0,
   than: 0, tho: 0, vai: 0,
   dau: 0, dauX: 0, dauY: 0,
-  batL: 24, batR: 24, cangL: 6, cangR: 6, vungL: 0, vungR: 0,
+  batL: 11, batR: 11, cangL: -17, cangR: -17, vungL: 0, vungR: 0,
   duiL: 0, duiR: 0, ongL: 0, ongR: 0, nhacL: 0, nhacR: 0,
   seat: 0,                 // 0…1 ngồi: đùi rút ngắn về phía người xem, ống chân giữ nguyên (xem apDung)
   ride: 0,                 // 0…1 CẦM LÁI xe máy (`ride`): nghiêng hẳn, đùi nằm ngang ra trước, hai tay nắm tay lái (xem apDung)
@@ -28,6 +28,7 @@ const NGHI = Object.freeze({
   matY: 0, nhinX: 0, nhinY: 0,
   mayL: 0, mayR: 0, mieng: 0, chum: 0, cuoi: 0.35,
   itemL: 1, itemR: 1,      // độ hiện của đồ vật cầm ở tay trái / phải (0 = cất đi)
+  sun: 1,                  // độ hiện của kính râm trên mặt (wearSunglasses: 0 lúc chưa đeo)
   itemTiltL: 0, itemTiltR: 0,   // độ nghiêng thêm của đồ vật về phía mặt (độ) — nghiêng cốc khi uống
   itemZoomL: 1, itemZoomR: 1,   // món đồ phóng to quanh lòng bàn tay — giơ điện thoại khoe màn hình cho người xem đọc được
   itemBackL: 0, itemBackR: 0,

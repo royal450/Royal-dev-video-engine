@@ -434,7 +434,7 @@ export default (RigSVG) => mix(RigSVG, class {
     sad:       { cuoi: -0.85, mieng: 0, mayL: 0.75, mayR: 0.75, matY: 0.3, dau: 5, dauY: 5, nhinY: 1.6, vai: 3 },
     surprised: { cuoi: 0, mieng: 0.72, chum: 0.6, mayL: 1, mayR: 1, matY: -0.16, dauY: -3, vai: -3 },
     angry:     { cuoi: -0.6, mieng: 0.12, mayL: -0.9, mayR: -0.9, matY: 0.22, dau: 0, dauY: 2, than: 1.5 },
-    thinking:  { cuoi: 0.1, mieng: 0, chum: 0.25, mayL: 0.7, mayR: -0.2, nhinX: 2.2, nhinY: -1.8, dau: 6, dauX: 2 },
+    thinking:  { cuoi: 0.1, mieng: 0, chum: 0.25, mayL: 0.7, mayR: -0.2, nhinX: 2.2, nhinY: -1.8, dau: 6, dauX: 2, dauY: 5 },  // nghĩ: đầu cúi nghiêng, mắt liếc lên
     laughing:  { cuoi: 1, mieng: 0.85, mayL: 0.75, mayR: 0.75, matY: 0.6, dau: -4, dauY: -2, vai: -2 },        // mắt híp, miệng há
     worried:   { cuoi: -0.5, mieng: 0.14, mayL: 0.95, mayR: 0.95, matY: 0.06, dau: 3, dauY: 2, nhinY: 0.6, vai: 2 },
     confused:  { cuoi: -0.15, mieng: 0.08, mayL: 0.9, mayR: -0.45, dau: -8, dauX: -2, nhinX: -1.6, nhinY: -0.8 },  // một mày nhướn, đầu nghiêng
@@ -442,6 +442,18 @@ export default (RigSVG) => mix(RigSVG, class {
     crying:    { cuoi: -0.9, mieng: 0.4, chum: 0.2, mayL: 0.95, mayR: 0.95, matY: 0.7, dau: 3, dauY: 5, vai: 4, khoc: 1 },   // mắt nhắm tịt, miệng mếu, nước mắt
     embarrassed: { cuoi: 0.35, mieng: 0.04, mayL: 0.7, mayR: 0.7, matY: 0.15, dau: 6, dauY: 3, nhinX: 1.6, nhinY: 1, doMa: 1, moHoi: 1 },   // cười ngượng, liếc đi, má đỏ, giọt mồ hôi
     sleepy:    { cuoi: 0, mieng: 0, mayL: 0.1, mayR: 0.1, matY: 0.72, dau: 6, dauY: 7, nhinY: 1, vai: 3 },              // mắt díp, đầu gục, ngáp
+    shocked:   { cuoi: 0, mieng: 0.95, chum: 0.3, mayL: 1, mayR: 1, matY: -0.22, dauY: -4, vai: -4 },              // sốc: mắt trợn, miệng há to
+    scared:    { cuoi: -0.55, mieng: 0.35, chum: 0.6, mayL: 1, mayR: 1, matY: -0.22, dauY: -2, vai: -5, moHoi: 1, nhinX: 1 },  // sợ: mắt trợn, mày dựng, miệng trĩu, vai co, mồ hôi (không nước mắt)
+    excited:   { cuoi: 1, mieng: 0.7, mayL: 0.9, mayR: 0.9, matY: -0.05, dau: -3, dauY: -2, vai: -3 },            // hào hứng: mắt sáng, miệng cười to
+    proud:     { cuoi: 0.7, mieng: 0.1, mayL: 0.3, mayR: 0.3, matY: 0.25, dau: -4, dauY: -3, than: -1 },          // tự hào: cằm ngẩng, ngực ưỡn
+    shy:       { cuoi: 0.4, mieng: 0.05, mayL: 0.6, mayR: 0.6, matY: 0.3, dau: 6, dauY: 3, nhinX: 1.8, nhinY: 1.2, doMa: 1 },  // ngại: má đỏ, liếc đi
+    curious:   { cuoi: 0.2, mieng: 0.15, mayL: 0.9, mayR: 0.4, matY: -0.05, dau: -6, dauX: 2, nhinX: 2, nhinY: -1 },  // tò mò: đầu nghiêng, mắt nhìn chằm
+    relieved:  { cuoi: 0.5, mieng: 0.2, mayL: 0.4, mayR: 0.4, matY: 0.45, dau: 2, dauY: 1, vai: 2 },              // nhẹ nhõm: thở phào, vai thả
+    determined:{ cuoi: -0.2, mieng: 0.05, mayL: -0.6, mayR: -0.6, matY: 0.15, dauY: 1, than: 1 },                 // quyết tâm: mày cau, mắt nhìn thẳng
+    bored:     { cuoi: -0.2, mieng: 0, mayL: 0.1, mayR: 0.1, matY: 0.55, dau: 5, dauY: 4, nhinX: -1.5, nhinY: 0.8, vai: 3 },  // chán: mắt sụp, nhìn đi nơi khác
+    dizzy:     { cuoi: -0.3, mieng: 0.25, chum: 0.3, mayL: 0.6, mayR: -0.3, matY: 0.4, dau: -9, dauX: 3, nhinX: 1, nhinY: -0.5 },  // chóng mặt: đầu lắc, mày lệch
+    sick:      { cuoi: -0.5, mieng: 0.1, mayL: 0.5, mayR: 0.5, matY: 0.5, dau: 4, dauY: 4, vai: 4, moHoi: 1 },    // ốm: mặt phờ, mồ hôi
+    jealous:   { cuoi: -0.35, mieng: 0.05, mayL: -0.5, mayR: -0.5, matY: 0.3, dau: -5, nhinX: -2.2, nhinY: 0.3 },  // ghen: liếc ngang, mày cau
   };
 
   /**
@@ -485,6 +497,28 @@ export default (RigSVG) => mix(RigSVG, class {
       t.to(s, { mieng: 1, chum: 0.45, matY: 1, tho: 1, dauY: face.dauY - 6, vai: face.vai - 4, duration: 0.45, ease: 'sine.inOut' }, into)
        .to(s, { mieng: 0, chum: 0, matY: face.matY, tho: 0, dauY: face.dauY, vai: face.vai, duration: 0.45, ease: 'sine.inOut' }, into + 1.55);
       if (hold > 2.4) t.to(s, { dauY: face.dauY + 12, dau: face.dau + 5, duration: 0.45, ease: 'sine.in', yoyo: true, repeat: 1 }, into + 2.05);      // gật gù
+    }
+    if (name === 'shocked') {                                 // sốc: bật người, tay bung mạnh hơn surprised
+      if (standing) t.to(s, { y: -9, duration: 0.1, ease: 'power2.out' }, 0).to(s, { y: 0, duration: 0.3, ease: 'power2.inOut' }, 0.1);
+      for (const side of free) { t.set(s, { ['tay' + side]: 'mo' }, 0); arm(side, 34, 38, 0, 0.18, 'back.out(2)'); }
+    } else if (name === 'scared') {                           // sợ: người run nhẹ, tay co lên trước ngực
+      if (standing) t.to(s, { y: -3, duration: 0.08, ease: 'sine.inOut', yoyo: true, repeat: Math.max(3, Math.round(hold / 0.16)) }, into);
+      for (const side of free) { t.set(s, { ['tay' + side]: 'mo' }, 0.05); arm(side, 22, -70, 0.05, 0.3); }
+    } else if (name === 'excited') {                          // hào hứng: nhún hai nhịp, tay giơ nhẹ
+      if (standing) t.to(s, { y: -12, duration: 0.14, ease: 'power2.out', yoyo: true, repeat: 3 }, 0.05);
+      for (const side of free) { t.set(s, { ['tay' + side]: 'mo' }, 0.05); arm(side, 30, 20, 0.05, 0.25, 'back.out(1.6)'); }
+    } else if (name === 'proud') {                            // tự hào: chống tay hông, ngực ưỡn
+      for (const side of free) arm(side, 24, -52, 0.05, 0.4);
+      t.to(s, { than: -1.5, vai: -3, duration: 0.4, ease: 'power2.out' }, 0);
+    } else if (name === 'relieved') {                         // nhẹ nhõm: thở phào dài
+      t.to(s, { tho: 1, duration: 0.5, ease: 'sine.inOut' }, 0).to(s, { tho: 0, vai: face.vai + 1, duration: 0.7, ease: 'sine.inOut' }, 0.5);
+    } else if (name === 'dizzy') {                            // chóng mặt: đầu lắc qua lại
+      t.to(s, { dau: face.dau + 8, dauX: face.dauX - 3, duration: 0.35, ease: 'sine.inOut', yoyo: true, repeat: 3 }, into);
+    } else if (name === 'determined') {                       // quyết tâm: nắm tay, người hơi chúi
+      for (const side of free) { t.set(s, { ['tay' + side]: 'nam' }, 0.1); arm(side, 18, -20, 0, 0.3); }
+      t.to(s, { than: 1.5, duration: 0.3, ease: 'power2.out' }, 0);
+    } else if (name === 'curious') {                          // tò mò: chúi đầu về phía trước
+      t.to(s, { dauY: -2, than: 1.2, duration: 0.4, ease: 'power2.out' }, 0);
     }
     if (name === 'laughing') {
       // Rung người vì cười: vai và đầu nảy theo nhịp, thân ngả nhẹ ra sau. Bản trước chỉ nảy 4 đơn vị — đo trên phim
@@ -537,6 +571,20 @@ export default (RigSVG) => mix(RigSVG, class {
     const t = this.tl(), s = this.s, to = side * clamp(amount, 0, 1);
     t.to(s, { nhinX: side * 1.6, duration: 0.2, ease: 'power2.out' }, 0);          // mắt đi trước
     this._khep(t, 0.4, 0.05, { huong: to });
+    return t;
+  }
+
+  /** ĐEO kính râm: tay phải cầm kính (heldItemR) đưa lên mặt, kính hiện trên mặt (kênh `sun`), tay hạ xuống. */
+  wearSunglasses() {
+    const t = this.tl(), s = this.s;
+    t.set(s, { sun: 0, itemR: 1, tayR: 'nam' }, 0);
+    t.to(s, { batR: 104, cangR: 78, dauY: 2, duration: 0.5, ease: 'sine.inOut' }, 0.1);
+    t.to(s, { batR: 122, cangR: 102, dauY: 1, duration: 0.4, ease: 'sine.inOut' }, 0.62);
+    t.to(s, { sun: 1, itemR: 0, duration: 0.1 }, 1.04);
+    t.to(s, { batR: 118, cangR: 96, duration: 0.22, ease: 'sine.inOut' }, 1.16);
+    t.to(s, { batR: 11, cangR: -17, dauY: 0, cuoi: 0.85, duration: 0.55, ease: 'sine.inOut' }, 1.42);
+    t.set(s, { tayR: 'relaxed' }, 1.85);
+    this._khep(t, 0.4, 2.0, { sun: 1, itemR: 0 });
     return t;
   }
 
